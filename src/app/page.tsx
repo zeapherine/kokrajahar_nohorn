@@ -1,10 +1,8 @@
 import React from "react";
+import Image from "next/image";
 import { Navbar } from "@/components/Navbar";
 import { BrandLogo } from "@/components/BrandLogo";
 import { PatternBorder } from "@/components/PatternBorder";
-import { CityscapeHero } from "@/components/CityscapeHero";
-import { CityscapeVision } from "@/components/CityscapeVision";
-import { CultureScene } from "@/components/CultureScene";
 import { SupportActions } from "@/components/SupportActions";
 
 export default function HomePage() {
@@ -37,6 +35,33 @@ export default function HomePage() {
     },
   };
 
+  const pillars = [
+    {
+      num: "01",
+      title: "SILENT TOWN",
+      subtitle: "Calm streets, courteous roads.",
+      description:
+        "Reducing unnecessary honking creates healthier neighborhoods, calmer schools, and stress-free daily commutes for everyone.",
+      accent: "bg-[#135029]",
+    },
+    {
+      num: "02",
+      title: "TOURIST ZONE",
+      subtitle: "A town worth visiting.",
+      description:
+        "Peaceful avenues let Kokrajhar's natural greenery, local markets, and Bodo cultural heritage shine for every visitor.",
+      accent: "bg-[#B9201D]",
+    },
+    {
+      num: "03",
+      title: "PEOPLE'S MOVEMENT",
+      subtitle: "Citizens lead. The town follows.",
+      description:
+        "Drivers, commuters, and youth organizations uniting around a shared civic habit—because lasting change starts with us.",
+      accent: "bg-[#E5A913]",
+    },
+  ];
+
   return (
     <>
       <script
@@ -47,218 +72,177 @@ export default function HomePage() {
       <Navbar />
 
       <main>
-        {/* SECTION 1: HERO (Page 1) */}
+        {/* 1. FULL-BLEED CINEMATIC HERO */}
         <section
           id="about"
-          className="bg-[#135029] text-[#FDF6E3] pt-10 sm:pt-14"
+          className="relative min-h-[580px] sm:min-h-[640px] flex items-center text-[#FDF6E3] overflow-hidden"
           aria-labelledby="hero-heading"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-8 space-y-5">
+          <Image
+            src="/images/kokrajhar-hero.jpg"
+            alt="Aerial illustration of Kokrajhar town with lush greenery and calm streets"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center"
+          />
+          <div
+            className="absolute inset-0 bg-gradient-to-r from-[#0D3B1E]/95 via-[#0D3B1E]/80 to-[#0D3B1E]/35"
+            aria-hidden="true"
+          />
+
+          <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-8 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
+            <div className="lg:col-span-7 space-y-6">
+              <div className="inline-flex items-center gap-2.5 rounded-full bg-[#B9201D] px-4 py-1.5 text-xs font-extrabold tracking-[0.2em] text-[#FDF6E3] shadow-md">
+                STARTS JANUARY 2027
+              </div>
+
               <div>
                 <h1
                   id="hero-heading"
-                  className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-wider text-[#FDF6E3] leading-none"
+                  className="text-5xl sm:text-7xl lg:text-8xl font-extrabold tracking-tight text-[#FDF6E3] leading-[0.92]"
                 >
                   KOKRAJHAR
                 </h1>
-                <p className="mt-2 text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-[0.18em] text-[#E5A913]">
+                <p className="mt-3 text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-[0.18em] text-[#E5A913]">
                   HORN FREE TOWN
                 </p>
               </div>
 
               <p className="font-serif italic text-xl sm:text-2xl text-[#FDF6E3]/95 max-w-xl leading-relaxed">
-                A civic movement to make Kokrajhar
-                <br />a silent, welcoming tourist zone.
+                A civic movement to make Kokrajhar a silent, welcoming tourist zone.
               </p>
 
               <div className="flex flex-wrap items-center gap-4 pt-2">
-                <span className="inline-flex items-center rounded-full bg-[#B9201D] px-5 py-2 text-xs sm:text-sm font-extrabold tracking-widest text-[#FDF6E3]">
-                  STARTS JANUARY 2027
-                </span>
                 <a
                   href="#join"
-                  className="text-sm sm:text-base font-bold text-[#E5A913] hover:underline"
+                  className="inline-flex items-center justify-center rounded-full bg-[#E5A913] hover:bg-[#cfa010] text-[#15281C] px-8 py-3.5 text-sm font-extrabold tracking-widest transition-colors shadow-lg"
                 >
-                  #ISupportHornFreeKokrajhar
+                  I SUPPORT THIS
+                </a>
+                <a
+                  href="#vision"
+                  className="inline-flex items-center justify-center rounded-full bg-[#FDF6E3]/10 backdrop-blur-sm border border-[#FDF6E3]/30 hover:border-[#E5A913] text-[#FDF6E3] px-6 py-3.5 text-sm font-bold tracking-wider transition-colors"
+                >
+                  READ THE VISION
                 </a>
               </div>
             </div>
 
-            <div className="lg:col-span-4 flex justify-center lg:justify-end">
-              <BrandLogo size={200} className="w-36 h-36 sm:w-48 sm:h-48 drop-shadow-lg" />
-            </div>
-          </div>
-
-          <div className="mt-6">
-            <CityscapeHero />
-          </div>
-
-          <PatternBorder variant="red" />
-
-          {/* Initiative Strip */}
-          <div className="bg-[#FDF6E3] text-[#1E2923] py-4 px-4 sm:px-8 border-b border-[#135029]/10">
-            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-              <div>
-                <span className="block text-[10px] font-bold tracking-[0.22em] text-[#B9201D]">
-                  AN INITIATIVE OF
-                </span>
-                <span className="block text-base sm:text-lg font-extrabold tracking-widest text-[#135029]">
-                  KOKRAJHAR MUNICIPAL BOARD
-                </span>
+            {/* Floating Glassmorphic Initiative Card */}
+            <div className="lg:col-span-5 flex lg:justify-end">
+              <div className="w-full max-w-sm rounded-2xl bg-[#FDF6E3]/95 text-[#1E2923] p-6 shadow-2xl border border-[#FDF6E3] space-y-4">
+                <div className="flex items-center gap-3.5">
+                  <BrandLogo size={48} />
+                  <div>
+                    <p className="text-[10px] font-bold tracking-[0.22em] text-[#B9201D]">
+                      AN INITIATIVE OF
+                    </p>
+                    <p className="text-sm font-extrabold tracking-wider text-[#135029]">
+                      KOKRAJHAR MUNICIPAL BOARD
+                    </p>
+                  </div>
+                </div>
+                <div className="h-px bg-[#135029]/15" />
+                <p className="font-serif italic text-sm text-[#1E2923]/80">
+                  In association with Mijing Youth Foundation
+                </p>
+                <p className="text-xs font-extrabold tracking-wider text-[#135029]">
+                  #ISupportHornFreeKokrajhar
+                </p>
               </div>
-              <p className="font-serif italic text-sm sm:text-base text-[#1E2923]">
-                In association with Mijing Youth Foundation
-              </p>
             </div>
           </div>
         </section>
 
-        {/* SECTION 2: VISION (Page 2) */}
+        <PatternBorder variant="aronai" />
+
+        {/* 2. EDITORIAL MANIFESTO & NUMBERED PILLARS */}
         <section
           id="vision"
-          className="bg-[#FDF6E3] pt-14 sm:pt-20"
+          className="bg-[#FDF6E3] py-16 sm:py-24"
           aria-labelledby="vision-heading"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-8">
-            <div className="mb-10 sm:mb-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+              <span className="text-xs font-extrabold tracking-[0.25em] text-[#B9201D] uppercase">
+                Why Horn-Free?
+              </span>
               <h2
                 id="vision-heading"
-                className="text-3xl sm:text-5xl font-extrabold tracking-wider text-[#135029]"
+                className="text-4xl sm:text-5xl font-extrabold tracking-tight text-[#135029] leading-tight"
               >
                 NOT JUST A RULE.
+                <span className="block font-serif italic text-[#B9201D] font-bold mt-1">
+                  A movement.
+                </span>
               </h2>
-              <p className="font-serif italic text-3xl sm:text-5xl font-bold text-[#B9201D] mt-1">
-                A movement.
+              <p className="text-base text-[#1E2923]/80 leading-relaxed max-w-md">
+                Quiet streets are built by everyday courtesy. Together we are shaping a calmer, more welcoming Kokrajhar for residents and visitors alike.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-              {/* Card 1: Silent Town */}
-              <article className="bg-white rounded-xl shadow-sm border border-[#135029]/10 overflow-hidden flex flex-col">
-                <div className="h-3.5 w-full bg-[#135029]" />
-                <div className="p-8 flex flex-col items-center text-center gap-4 flex-1">
-                  <div className="w-20 h-20 rounded-full border-2 border-[#135029] flex items-center justify-center">
-                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path d="M11 5L6 9H2V15H6L11 19V5Z" fill="#135029" />
-                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" stroke="#135029" strokeWidth="2" strokeLinecap="round" />
-                      <line x1="4" y1="4" x2="20" y2="20" stroke="#B9201D" strokeWidth="2.4" strokeLinecap="round" />
-                    </svg>
+            <div className="lg:col-span-7 space-y-6">
+              {pillars.map((pillar) => (
+                <article
+                  key={pillar.num}
+                  className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#135029]/10 flex flex-col sm:flex-row gap-6 items-start hover:shadow-md transition-shadow"
+                >
+                  <div
+                    className={`w-14 h-14 rounded-xl ${pillar.accent} text-[#FDF6E3] flex items-center justify-center text-xl font-extrabold shrink-0`}
+                  >
+                    {pillar.num}
                   </div>
-                  <h3 className="text-lg font-extrabold tracking-widest text-[#135029]">
-                    SILENT TOWN
-                  </h3>
-                  <p className="text-sm text-[#1E2923]/80">
-                    Calm streets, courteous roads.
-                  </p>
-                </div>
-              </article>
-
-              {/* Card 2: Tourist Zone */}
-              <article className="bg-white rounded-xl shadow-sm border border-[#135029]/10 overflow-hidden flex flex-col">
-                <div className="h-3.5 w-full bg-[#B9201D]" />
-                <div className="p-8 flex flex-col items-center text-center gap-4 flex-1">
-                  <div className="w-20 h-20 rounded-full border-2 border-[#B9201D] flex items-center justify-center">
-                    <svg width="42" height="42" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-                      <rect x="6" y="10" width="3" height="22" fill="#15281C" />
-                      <rect x="31" y="10" width="3" height="22" fill="#15281C" />
-                      <circle cx="7.5" cy="9" r="2.5" fill="#E5A913" />
-                      <circle cx="32.5" cy="9" r="2.5" fill="#E5A913" />
-                      <rect x="8" y="12" width="24" height="10" rx="2" fill="#B9201D" stroke="#E5A913" strokeWidth="1.5" />
-                      <path d="M9 32 Q20 22 31 32 Z" fill="#135029" />
-                    </svg>
+                  <div className="space-y-1.5">
+                    <h3 className="text-lg sm:text-xl font-extrabold tracking-wider text-[#135029]">
+                      {pillar.title}
+                    </h3>
+                    <p className="font-serif italic text-sm font-semibold text-[#B9201D]">
+                      {pillar.subtitle}
+                    </p>
+                    <p className="text-sm sm:text-base text-[#1E2923]/80 leading-relaxed pt-1">
+                      {pillar.description}
+                    </p>
                   </div>
-                  <h3 className="text-lg font-extrabold tracking-widest text-[#135029]">
-                    TOURIST ZONE
-                  </h3>
-                  <p className="text-sm text-[#1E2923]/80">
-                    A town worth visiting.
-                  </p>
-                </div>
-              </article>
-
-              {/* Card 3: People's Movement */}
-              <article className="bg-white rounded-xl shadow-sm border border-[#135029]/10 overflow-hidden flex flex-col">
-                <div className="h-3.5 w-full bg-[#E5A913]" />
-                <div className="p-8 flex flex-col items-center text-center gap-4 flex-1">
-                  <div className="w-20 h-20 rounded-full border-2 border-[#E5A913] flex items-center justify-center">
-                    <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-                      <circle cx="11" cy="14" r="2.5" fill="#E6B89C" />
-                      <rect x="9" y="17" width="4" height="8" rx="1.5" fill="#E5A913" />
-                      <circle cx="20" cy="12" r="3" fill="#E6B89C" />
-                      <rect x="17.5" y="15.5" width="5" height="9.5" rx="1.5" fill="#B9201D" />
-                      <circle cx="29" cy="14" r="2.5" fill="#E6B89C" />
-                      <rect x="27" y="17" width="4" height="8" rx="1.5" fill="#135029" />
-                    </svg>
-                  </div>
-                  <h3 className="text-lg font-extrabold tracking-widest text-[#135029]">
-                    PEOPLE&apos;S MOVEMENT
-                  </h3>
-                  <p className="text-sm text-[#1E2923]/80">
-                    Citizens lead. The town follows.
-                  </p>
-                </div>
-              </article>
+                </article>
+              ))}
             </div>
           </div>
-
-          <div className="mt-12 bg-[#EFE6CE]">
-            <CityscapeVision />
-          </div>
-
-          <PatternBorder variant="red" />
         </section>
 
-        {/* SECTION 3: CULTURE & LAUNCH (Page 3) */}
+        {/* 3. CULTURE & CALM BANNER */}
         <section
-          className="bg-[#135029] text-[#FDF6E3] pt-14 sm:pt-20"
+          className="bg-[#135029] text-[#FDF6E3]"
           aria-labelledby="culture-heading"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-            <div>
-              <h2
-                id="culture-heading"
-                className="text-3xl sm:text-5xl font-extrabold tracking-wider text-[#FDF6E3]"
-              >
-                COME FOR THE CULTURE.
-              </h2>
-              <p className="font-serif italic text-3xl sm:text-5xl font-bold text-[#E5A913] mt-1">
-                Stay for the calm.
-              </p>
-            </div>
-
-            <div className="rounded-xl bg-[#B9201D] px-8 py-5 text-center shadow-lg border border-[#E5A913]/30 shrink-0">
-              <span className="block text-[11px] font-bold tracking-[0.28em] text-[#E5A913]">
-                STARTS
-              </span>
-              <span className="block text-2xl sm:text-3xl font-extrabold tracking-widest text-[#FDF6E3] mt-1">
-                JANUARY
-              </span>
-              <span className="block text-2xl sm:text-3xl font-extrabold tracking-[0.22em] text-[#FDF6E3]">
-                2027
-              </span>
-            </div>
-          </div>
-
-          <div className="mt-6">
-            <CultureScene />
-          </div>
-
           <PatternBorder variant="red" />
+          <div className="max-w-5xl mx-auto px-4 sm:px-8 py-16 sm:py-24 text-center space-y-6">
+            <span className="inline-block rounded-full border border-[#E5A913]/40 px-4 py-1 text-xs font-bold tracking-[0.25em] text-[#E5A913]">
+              JANUARY 2027
+            </span>
+            <h2
+              id="culture-heading"
+              className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#FDF6E3]"
+            >
+              COME FOR THE CULTURE.
+            </h2>
+            <p className="font-serif italic text-3xl sm:text-5xl font-bold text-[#E5A913]">
+              Stay for the calm.
+            </p>
+          </div>
+          <PatternBorder variant="green" />
         </section>
 
-        {/* SECTION 4: JOIN / I SUPPORT (Page 4) */}
-        <section id="join" className="bg-[#FDF6E3]" aria-labelledby="join-heading">
-          <PatternBorder variant="green" />
-
-          <div className="max-w-7xl mx-auto px-4 sm:px-8 py-14 sm:py-20">
+        {/* 4. JOIN & CONTACT */}
+        <section id="join" className="bg-[#FDF6E3] py-16 sm:py-24" aria-labelledby="join-heading">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8">
             <div className="text-center mb-12">
-              <p className="text-2xl sm:text-4xl font-extrabold tracking-[0.25em] text-[#B9201D]">
+              <p className="text-xl sm:text-3xl font-extrabold tracking-[0.25em] text-[#B9201D]">
                 I SUPPORT
               </p>
               <h2
                 id="join-heading"
-                className="mt-2 text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-wider text-[#135029]"
+                className="mt-2 text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#135029]"
               >
                 HORN FREE KOKRAJHAR
               </h2>
@@ -266,23 +250,18 @@ export default function HomePage() {
 
             <SupportActions />
 
-            {/* Contact & Tagline */}
             <div
               id="contact"
-              className="mt-12 pt-8 border-t border-[#135029]/15 text-center space-y-6"
+              className="mt-14 pt-8 border-t border-[#135029]/15 text-center space-y-5"
             >
               <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-16 text-sm sm:text-base text-[#1E2923]">
                 <p>
                   <span className="font-semibold">Phone / WhatsApp:</span>{" "}
-                  <span className="text-[#135029] font-medium">
-                    +91 3661-000-000
-                  </span>
+                  <span className="text-[#135029] font-medium">+91 3661-000-000</span>
                 </p>
                 <p>
                   <span className="font-semibold">Website:</span>{" "}
-                  <span className="text-[#135029] font-medium">
-                    kokrajharhornfree.org
-                  </span>
+                  <span className="text-[#135029] font-medium">kokrajharhornfree.org</span>
                 </p>
               </div>
 
@@ -291,23 +270,20 @@ export default function HomePage() {
               </p>
             </div>
           </div>
-
-          <PatternBorder variant="green" />
         </section>
       </main>
 
-      {/* FOOTER */}
-      <footer className="bg-[#FDF6E3] py-6 px-4 sm:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+      <footer className="bg-[#15281C] text-[#FDF6E3] py-8 px-4 sm:px-8">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <span className="block text-[10px] font-bold tracking-[0.22em] text-[#B9201D]">
+            <span className="block text-[10px] font-bold tracking-[0.22em] text-[#E5A913]">
               AN INITIATIVE OF
             </span>
-            <span className="block text-base sm:text-lg font-extrabold tracking-widest text-[#135029]">
+            <span className="block text-base sm:text-lg font-extrabold tracking-widest text-[#FDF6E3]">
               KOKRAJHAR MUNICIPAL BOARD
             </span>
           </div>
-          <p className="font-serif italic text-sm sm:text-base text-[#1E2923]">
+          <p className="font-serif italic text-sm sm:text-base text-[#FDF6E3]/80">
             In association with Mijing Youth Foundation
           </p>
         </div>
