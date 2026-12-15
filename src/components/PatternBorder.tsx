@@ -1,7 +1,8 @@
 import React from "react";
 
 interface PatternBorderProps {
-  variant?: "red" | "green" | "aronai";
+  variant?: "red" | "green" | "aronai" | "dokhona";
+  orientation?: "horizontal" | "vertical";
   className?: string;
 }
 
@@ -15,13 +16,55 @@ interface PatternBorderProps {
  */
 export function PatternBorder({
   variant = "aronai",
+  orientation = "horizontal",
   className = "",
 }: PatternBorderProps) {
-  const bg = variant === "green" ? "#135029" : variant === "red" ? "#B9201D" : "#135029";
-  const accent = variant === "green" ? "#E5A913" : "#E5A913";
-  const highlight = "#FDF6E3";
-  const secondary = variant === "green" ? "#B9201D" : "#B9201D";
-  const patternId = `aronai-authentic-${variant}`;
+  const isDokhona = variant === "dokhona";
+  const bg = isDokhona
+    ? "#1D1636"
+    : variant === "green"
+      ? "#0F5132"
+      : variant === "red"
+        ? "#C81D25"
+        : "#0F5132";
+  const accent = "#F5B700";
+  const highlight = "#FFFDF7";
+  const secondary = isDokhona ? "#C81D25" : "#C81D25";
+  const patternId = `bodo-weave-${variant}-${orientation}`;
+
+  if (orientation === "vertical") {
+    return (
+      <div
+        className={`h-full w-6 sm:w-8 overflow-hidden leading-none select-none ${className}`}
+        aria-hidden="true"
+      >
+        <svg className="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id={patternId} width="32" height="64" patternUnits="userSpaceOnUse">
+              <rect width="32" height="64" fill={bg} />
+              {/* Left & right serrated Hajw triangles */}
+              <polygon points="0,0 6,8 0,16 6,24 0,32 6,40 0,48 6,56 0,64" fill={accent} />
+              <polygon points="32,0 26,8 32,16 26,24 32,32 26,40 32,48 26,56 32,64" fill={accent} />
+              {/* Thin woven vertical lines */}
+              <line x1="8" y1="0" x2="8" y2="64" stroke={highlight} strokeWidth="0.8" opacity="0.85" />
+              <line x1="24" y1="0" x2="24" y2="64" stroke={highlight} strokeWidth="0.8" opacity="0.85" />
+              {/* Central diamond Agor */}
+              <g transform="translate(16, 16)">
+                <polygon points="0,-7 6,0 0,7 -6,0" fill="none" stroke={highlight} strokeWidth="1.2" />
+                <polygon points="0,-3.5 3,0 0,3.5 -3,0" fill={secondary} />
+              </g>
+              {/* Alternating star/diamond */}
+              <g transform="translate(16, 48)">
+                <polygon points="0,-7 6,0 0,7 -6,0" fill={accent} />
+                <polygon points="0,-3.5 3,0 0,3.5 -3,0" fill={highlight} />
+              </g>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill={`url(#${patternId})`} />
+        </svg>
+      </div>
+    );
+  }
 
   return (
     <div

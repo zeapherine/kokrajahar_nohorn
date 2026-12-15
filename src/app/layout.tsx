@@ -82,7 +82,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body
         suppressHydrationWarning
-        className="min-h-screen bg-[#FDF6E3] text-[#1E2923] font-sans antialiased selection:bg-[#135029] selection:text-[#FDF6E3]"
+        className="min-h-screen bg-[#FFFDF7] text-[#1D1636] font-sans antialiased selection:bg-[#1D1636] selection:text-[#FFFDF7]"
       >
         {children}
       </body>
