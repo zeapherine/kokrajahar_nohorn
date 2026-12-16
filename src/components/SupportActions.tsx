@@ -186,37 +186,58 @@ export function SupportActions() {
     }
   };
 
-  const handleShareStreak = async () => {
-    if (completedCount === 0) return;
-    const driverPart = pledgedNumber ? ` (Quiet Driver #${pledgedNumber})` : "";
-    const text =
-      completedCount === 7
-        ? `I completed all 7 quiet days${driverPart}! Honk only to prevent danger. #ISupportHornFreeKokrajhar`
-        : `I'm on Day ${completedCount} of 7 in the Quiet Challenge${driverPart}! #ISupportHornFreeKokrajhar`;
+  const canvasToPngFile = (
+    canvas: HTMLCanvasElement,
+    filename: string
+  ): Promise<File | null> =>
+    new Promise((resolve) => {
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          resolve(null);
+          return;
+        }
+        resolve(new File([blob], filename, { type: "image/png" }));
+      }, "image/png");
+    });
+
+  const shareImageFile = async (
+    file: File,
+    title: string,
+    text: string
+  ): Promise<"shared" | "cancelled" | "unsupported"> => {
+    if (
+      typeof navigator === "undefined" ||
+      typeof navigator.share !== "function" ||
+      typeof navigator.canShare !== "function" ||
+      !navigator.canShare({ files: [file] })
+    ) {
+      return "unsupported";
+    }
     try {
-      if (navigator.share) {
-        await navigator.share({
-          title: "7-Day Quiet Challenge",
-          text,
-          url: window.location.href,
-        });
-      } else {
-        await navigator.clipboard.writeText(`${text} ${window.location.href}`);
-        setSharedStreak(true);
-        setTimeout(() => setSharedStreak(false), 2000);
+      await navigator.share({ files: [file], title, text });
+      return "shared";
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        return "cancelled";
       }
-    } catch {
-      // Ignore share cancellation or clipboard errors
+      return "unsupported";
     }
   };
 
-  const handleDownloadStreakCard = () => {
-    if (completedCount === 0) return;
+  const isIOS = () => {
+    if (typeof navigator === "undefined") return false;
+    return (
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+    );
+  };
+
+  const renderStreakCardCanvas = (): HTMLCanvasElement | null => {
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
     canvas.height = 1350;
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) return null;
 
     // Background
     ctx.fillStyle = "#FFFDF7";
@@ -294,8 +315,133 @@ export function SupportActions() {
     ctx.fillStyle = "#0F5132";
     ctx.fillText("Horn-Free Kokrajhar", 540, 1210);
 
+    return canvas;
+  };
+
+  const renderPledgeCardCanvas = (
+    driverNumber: number,
+    driverName: string
+  ): HTMLCanvasElement | null => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+
+    // Background
+    ctx.fillStyle = "#FFFDF7";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Top accent stripe
+    ctx.fillStyle = "#0F5132";
+    ctx.fillRect(0, 0, 360, 20);
+    ctx.fillStyle = "#C81D25";
+    ctx.fillRect(360, 0, 360, 20);
+    ctx.fillStyle = "#F5B700";
+    ctx.fillRect(720, 0, 360, 20);
+
+    // Hashtag pill
+    ctx.fillStyle = "#0F5132";
+    ctx.beginPath();
+    ctx.roundRect(240, 150, 600, 72, 36);
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 30px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("#ISupportHornFreeKokrajhar", 540, 197);
+
+    // Title
+    ctx.fillStyle = "#1D1636";
+    ctx.font = "bold 56px sans-serif";
+    ctx.fillText("Quiet Driver Pledge", 540, 360);
+
+    // Driver number
+    ctx.fillStyle = "#C81D25";
+    ctx.font = "bold 148px sans-serif";
+    ctx.fillText(`#${driverNumber}`, 540, 540);
+
+    // Name
+    if (driverName.trim()) {
+      ctx.fillStyle = "#1D1636";
+      ctx.font = "bold 46px sans-serif";
+      ctx.fillText(driverName.trim(), 540, 640);
+    }
+
+    // Pledge statement
+    ctx.fillStyle = "#0F5132";
+    ctx.font = "bold 42px sans-serif";
+    ctx.fillText("I pledge to honk only", 540, 820);
+    ctx.fillText("to prevent danger.", 540, 880);
+
+    // Footer
+    ctx.font = "bold 30px sans-serif";
+    ctx.fillStyle = "#0F5132";
+    ctx.fillText("Horn-Free Kokrajhar", 540, 1190);
+
+    return canvas;
+  };
+
+  const handleShareStreak = async () => {
+    if (completedCount === 0) return;
+    const driverPart = pledgedNumber ? ` (Quiet Driver #${pledgedNumber})` : "";
+    const text =
+      completedCount === 7
+        ? `I completed all 7 quiet days${driverPart}! Honk only to prevent danger. #ISupportHornFreeKokrajhar`
+        : `I'm on Day ${completedCount} of 7 in the Quiet Challenge${driverPart}! #ISupportHornFreeKokrajhar`;
+
+    const canvas = renderStreakCardCanvas();
+    if (canvas) {
+      const file = await canvasToPngFile(
+        canvas,
+        `horn-free-day-${completedCount}.png`
+      );
+      if (file) {
+        const result = await shareImageFile(
+          file,
+          "7-Day Quiet Challenge",
+          text
+        );
+        if (result !== "unsupported") return;
+      }
+    }
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: "7-Day Quiet Challenge",
+          text,
+          url: window.location.href,
+        });
+      } else {
+        await navigator.clipboard.writeText(`${text} ${window.location.href}`);
+        setSharedStreak(true);
+        setTimeout(() => setSharedStreak(false), 2000);
+      }
+    } catch {
+      // Ignore share cancellation or clipboard errors
+    }
+  };
+
+  const handleDownloadStreakCard = async () => {
+    if (completedCount === 0) return;
+    const canvas = renderStreakCardCanvas();
+    if (!canvas) return;
+
+    const filename = `horn-free-day-${completedCount}.png`;
+    if (isIOS()) {
+      const file = await canvasToPngFile(canvas, filename);
+      if (file) {
+        const result = await shareImageFile(
+          file,
+          "Save Streak Card",
+          "Tap Save Image to save to Photos."
+        );
+        if (result !== "unsupported") return;
+      }
+    }
+
     const link = document.createElement("a");
-    link.download = `horn-free-day-${completedCount}.png`;
+    link.download = filename;
     link.href = canvas.toDataURL("image/png");
     link.click();
   };
@@ -303,6 +449,23 @@ export function SupportActions() {
   const handleSharePledge = async () => {
     if (!pledgedNumber) return;
     const text = `I'm Quiet Driver #${pledgedNumber}! I pledge to honk only to prevent danger. #ISupportHornFreeKokrajhar`;
+
+    const canvas = renderPledgeCardCanvas(pledgedNumber, name);
+    if (canvas) {
+      const file = await canvasToPngFile(
+        canvas,
+        `horn-free-pledge-${pledgedNumber}.png`
+      );
+      if (file) {
+        const result = await shareImageFile(
+          file,
+          "Horn-Free Kokrajhar Pledge",
+          text
+        );
+        if (result !== "unsupported") return;
+      }
+    }
+
     try {
       if (navigator.share) {
         await navigator.share({ text });
