@@ -1,408 +1,368 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 
 /* -------------------------------------------------------------------------- */
-/* Game 1: Hold your horn                                                     */
+/* Web Audio & Haptic Vibration helpers (mobile-safe)                         */
 /* -------------------------------------------------------------------------- */
-function HoldYourHornGame() {
-  const [phase, setPhase] = useState<"idle" | "red" | "green" | "done">("idle");
-  const [round, setRound] = useState(0);
-  const [status, setStatus] = useState("Press start.");
-  const [reactionTimes, setReactionTimes] = useState<number[]>([]);
-  const greenTimestampRef = useRef<number>(0);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const clearTimer = () => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
+function triggerHaptic(pattern: number | number[]) {
+  if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+    try {
+      navigator.vibrate(pattern);
+    } catch {
+      // Ignore on unsupported browsers
     }
-  };
+  }
+}
 
-  useEffect(() => {
-    return () => clearTimer();
-  }, []);
+function playTone(
+  type: "click" | "chime" | "honk" | "pop" | "win",
+  muted: boolean
+) {
+  if (muted || typeof window === "undefined") return;
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
 
-  const startRound = (nextRound: number) => {
-    clearTimer();
-    setPhase("red");
-    setRound(nextRound);
-    setStatus(`Round ${nextRound}/5 · Red light. Stay off the horn...`);
-
-    const delay = 1400 + Math.floor(Math.random() * 1800);
-    timerRef.current = setTimeout(() => {
-      setPhase("green");
-      greenTimestampRef.current = performance.now();
-      setStatus(`Round ${nextRound}/5 · Green! Press Go!`);
-    }, delay);
-  };
-
-  const handleStart = () => {
-    setReactionTimes([]);
-    startRound(1);
-  };
-
-  const handleHorn = () => {
-    if (phase === "red" || phase === "green") {
-      clearTimer();
-      setStatus("Oops! You honked. Patience wins — try this round again.");
-      setTimeout(() => startRound(round), 1100);
+    const now = ctx.currentTime;
+    if (type === "click") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(680, now);
+      osc.frequency.exponentialRampToValueAtTime(320, now + 0.04);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+      osc.start(now);
+      osc.stop(now + 0.045);
+    } else if (type === "chime") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(587.33, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.start(now);
+      osc.stop(now + 0.22);
+    } else if (type === "honk") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(220, now);
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.start(now);
+      osc.stop(now + 0.18);
+    } else if (type === "pop") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.exponentialRampToValueAtTime(660, now + 0.08);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    } else if (type === "win") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.09);
+      osc.frequency.setValueAtTime(783.99, now + 0.18);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.start(now);
+      osc.stop(now + 0.35);
     }
-  };
-
-  const handleGo = () => {
-    if (phase === "red") {
-      clearTimer();
-      setStatus("Too early! Wait for green.");
-      setTimeout(() => startRound(round), 1000);
-      return;
-    }
-    if (phase === "green") {
-      const rt = Math.round(performance.now() - greenTimestampRef.current);
-      const updated = [...reactionTimes, rt];
-      setReactionTimes(updated);
-      if (round >= 5) {
-        const avg = Math.round(
-          updated.reduce((a, b) => a + b, 0) / updated.length
-        );
-        setPhase("done");
-        setStatus(`5/5 complete! Average reaction: ${avg} ms. Zero honks.`);
-      } else {
-        setStatus(`Nice! ${rt} ms. Next round...`);
-        setTimeout(() => startRound(round + 1), 800);
-      }
-    }
-  };
-
-  return (
-    <div className="rounded-2xl bg-white border border-stone-200/90 border-t-4 border-t-[#F5B700] p-6 shadow-sm flex flex-col justify-between">
-      <div>
-        <h3 className="text-lg font-extrabold text-[#1D1636]">Hold your horn</h3>
-        <p className="mt-1 text-xs sm:text-sm text-stone-600">
-          Stay off the horn on red. Press Go the moment it turns green. Five rounds.
-        </p>
-
-        {/* Traffic light */}
-        <div className="my-5 flex justify-center">
-          <div className="w-16 rounded-2xl bg-[#18181b] p-2.5 flex flex-col items-center gap-2.5 shadow-inner">
-            <div
-              className={`w-9 h-9 rounded-full transition-all ${
-                phase === "red"
-                  ? "bg-[#C81D25] shadow-[0_0_16px_rgba(200,29,37,0.85)]"
-                  : "bg-[#27272a]"
-              }`}
-            />
-            <div className="w-9 h-9 rounded-full bg-[#27272a]" />
-            <div
-              className={`w-9 h-9 rounded-full transition-all ${
-                phase === "green"
-                  ? "bg-[#16a34a] shadow-[0_0_16px_rgba(22,163,74,0.85)]"
-                  : "bg-[#27272a]"
-              }`}
-            />
-          </div>
-        </div>
-
-        <p className="text-xs sm:text-sm font-semibold text-[#1D1636] mb-4 min-h-[1.25rem]">
-          {status}
-        </p>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-center gap-2.5">
-        <button
-          type="button"
-          onClick={handleHorn}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#C81D25] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#a6171e] transition-colors cursor-pointer"
-        >
-          <span>📯</span> Horn
-        </button>
-        <button
-          type="button"
-          onClick={handleGo}
-          className={`inline-flex items-center rounded-full px-5 py-2 text-xs sm:text-sm font-semibold text-white transition-colors cursor-pointer ${
-            phase === "green"
-              ? "bg-[#0F5132] hover:bg-[#0b3d25]"
-              : "bg-[#8ba899] hover:bg-[#779686]"
-          }`}
-        >
-          Go
-        </button>
-        <button
-          type="button"
-          onClick={handleStart}
-          className="inline-flex items-center rounded-full bg-[#F5B700] px-5 py-2 text-xs sm:text-sm font-bold text-[#1D1636] hover:bg-[#dca400] transition-colors cursor-pointer"
-        >
-          {phase === "done" ? "Replay" : "Start"}
-        </button>
-      </div>
-    </div>
-  );
+  } catch {
+    // Ignore audio errors on restricted devices
+  }
 }
 
 /* -------------------------------------------------------------------------- */
-/* Game 2: Horn or wait?                                                      */
+/* Calm the Street                                                            */
 /* -------------------------------------------------------------------------- */
-const ROAD_MOMENTS = [
-  {
-    prompt: "1/6. A child runs onto the road just ahead of your bike.",
-    answer: "horn" as const,
-    note: "Right — a brief warning horn prevents danger.",
-  },
-  {
-    prompt: "2/6. The traffic signal just turned green 1 second ago.",
-    answer: "wait" as const,
-    note: "Wait five seconds — give the vehicle ahead a moment to move.",
-  },
-  {
-    prompt: "3/6. A school bus is stopped ahead letting children cross.",
-    answer: "wait" as const,
-    note: "Always wait quietly near schools and crossings.",
-  },
-  {
-    prompt: "4/6. A car is reversing out of a blind lane toward you.",
-    answer: "horn" as const,
-    note: "A short tap alerts the driver to prevent a collision.",
-  },
-  {
-    prompt: "5/6. You are stuck in slow market traffic in Kokrajhar town.",
-    answer: "wait" as const,
-    note: "Honking won't clear traffic — patience keeps the market calm.",
-  },
-  {
-    prompt: "6/6. An elderly pedestrian is taking time at a zebra crossing.",
-    answer: "wait" as const,
-    note: "Wait with dignity. Every road user deserves respect.",
-  },
+type StreetTile = {
+  id: number;
+  kind: "honk" | "safe" | null;
+  emoji: string;
+  label: string;
+};
+
+const HONK_TYPES = [
+  { emoji: "🚗", label: "Honking car" },
+  { emoji: "🏍️", label: "Honking bike" },
+  { emoji: "🛺", label: "Honking auto" },
 ];
 
-function HornOrWaitGame() {
-  const [index, setIndex] = useState(0);
-  const [score, setScore] = useState(0);
-  const [feedback, setFeedback] = useState<string | null>(null);
-  const [finished, setFinished] = useState(false);
+const SAFE_TYPES = [
+  { emoji: "🚑", label: "Ambulance" },
+  { emoji: "🚶", label: "Pedestrian" },
+  { emoji: "🚲", label: "Cyclist" },
+];
 
-  const handleChoice = (choice: "horn" | "wait") => {
-    if (finished || feedback) return;
-    const current = ROAD_MOMENTS[index];
-    const correct = current.answer === choice;
-    if (correct) setScore((s) => s + 1);
-    setFeedback(
-      correct ? `✓ ${current.note}` : `✕ ${current.note}`
-    );
-
-    setTimeout(() => {
-      setFeedback(null);
-      if (index + 1 >= ROAD_MOMENTS.length) {
-        setFinished(true);
-      } else {
-        setIndex((i) => i + 1);
-      }
-    }, 1200);
-  };
-
-  const reset = () => {
-    setIndex(0);
-    setScore(0);
-    setFeedback(null);
-    setFinished(false);
-  };
-
-  return (
-    <div className="rounded-2xl bg-white border border-stone-200/90 border-t-4 border-t-[#F5B700] p-6 shadow-sm flex flex-col justify-between">
-      <div>
-        <h3 className="text-lg font-extrabold text-[#1D1636]">Horn or wait?</h3>
-        <p className="mt-1 text-xs sm:text-sm text-stone-600">
-          Six real road moments. Is the horn right, or is waiting?
-        </p>
-
-        {!finished ? (
-          <div className="mt-5">
-            <p className="text-sm font-bold text-[#1D1636] leading-snug min-h-[2.75rem]">
-              {ROAD_MOMENTS[index].prompt}
-            </p>
-            {feedback && (
-              <p className="mt-2 text-xs font-medium text-[#0F5132]">
-                {feedback}
-              </p>
-            )}
-          </div>
-        ) : (
-          <div className="mt-5">
-            <p className="text-sm font-bold text-[#0F5132]">
-              You scored {score} out of {ROAD_MOMENTS.length}!
-            </p>
-            <p className="mt-1 text-xs text-stone-600">
-              Horn for danger only. Patience for everything else.
-            </p>
-          </div>
-        )}
-      </div>
-
-      <div className="mt-6 flex items-center justify-center gap-3">
-        {!finished ? (
-          <>
-            <button
-              type="button"
-              onClick={() => handleChoice("horn")}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#C81D25] px-5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#a6171e] transition-colors cursor-pointer"
-            >
-              <span>📯</span> Horn
-            </button>
-            <button
-              type="button"
-              onClick={() => handleChoice("wait")}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#0F5132] px-5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#0b3d25] transition-colors cursor-pointer"
-            >
-              <span>⏳</span> Wait
-            </button>
-          </>
-        ) : (
-          <button
-            type="button"
-            onClick={reset}
-            className="inline-flex items-center rounded-full bg-[#F5B700] px-5 py-2 text-xs sm:text-sm font-bold text-[#1D1636] hover:bg-[#dca400] transition-colors cursor-pointer"
-          >
-            Play again
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Game 3: Kokrajhar pairs                                                    */
-/* -------------------------------------------------------------------------- */
-const PAIR_SYMBOLS = ["🚲", "🌿", "🚸", "🕊️", "🅿️", "🎶"];
-
-function createOrderedDeck() {
-  return [...PAIR_SYMBOLS, ...PAIR_SYMBOLS].map((symbol, idx) => ({
-    id: idx,
-    symbol,
+function createEmptyGrid(): StreetTile[] {
+  return Array.from({ length: 6 }, (_, id) => ({
+    id,
+    kind: null,
+    emoji: "",
+    label: "",
   }));
 }
 
-function createShuffledDeck() {
-  const deck = createOrderedDeck();
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
-  return deck;
-}
+export function QuietGames() {
+  const [muted, setMuted] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(20);
+  const [score, setScore] = useState(0);
+  const [bestScore, setBestScore] = useState(0);
+  const [grid, setGrid] = useState<StreetTile[]>(createEmptyGrid);
+  const [flashMsg, setFlashMsg] = useState("Tap honkers 📢, spare 🚑 🚶 🚲!");
+  const [copied, setCopied] = useState(false);
 
-function KokrajharPairsGame() {
-  const [cards, setCards] = useState(createOrderedDeck);
-  const [flipped, setFlipped] = useState<number[]>([]);
-  const [matched, setMatched] = useState<number[]>([]);
-  const [moves, setMoves] = useState(0);
+  const spawnRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const clockRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  useEffect(() => {
-    setCards(createShuffledDeck());
+  const stopGame = useCallback(() => {
+    setRunning(false);
+    if (spawnRef.current) clearInterval(spawnRef.current);
+    if (clockRef.current) clearInterval(clockRef.current);
+    spawnRef.current = null;
+    clockRef.current = null;
+    setGrid(createEmptyGrid());
   }, []);
 
-  const handleCardClick = (idx: number) => {
-    if (
-      flipped.length === 2 ||
-      flipped.includes(idx) ||
-      matched.includes(idx)
-    ) {
+  useEffect(() => {
+    return () => {
+      if (spawnRef.current) clearInterval(spawnRef.current);
+      if (clockRef.current) clearInterval(clockRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (running && timeLeft <= 0) {
+      stopGame();
+      setBestScore((prev) => Math.max(prev, score));
+      setFlashMsg(`Time's up! Street calmed: ${score} pts.`);
+      playTone("win", muted);
+      triggerHaptic([40, 60, 80]);
+    }
+  }, [running, timeLeft, score, stopGame, muted]);
+
+  const startGame = () => {
+    playTone("click", muted);
+    triggerHaptic(20);
+    setScore(0);
+    setTimeLeft(20);
+    setRunning(true);
+    setCopied(false);
+    setFlashMsg("Tap honkers fast!");
+    setGrid(createEmptyGrid());
+
+    clockRef.current = setInterval(() => {
+      setTimeLeft((t) => t - 1);
+    }, 1000);
+
+    spawnRef.current = setInterval(() => {
+      setGrid((prev) => {
+        const next = [...prev];
+        const idx = Math.floor(Math.random() * next.length);
+        const isHonk = Math.random() < 0.7;
+        if (isHonk) {
+          const item =
+            HONK_TYPES[Math.floor(Math.random() * HONK_TYPES.length)];
+          next[idx] = {
+            id: idx,
+            kind: "honk",
+            emoji: item.emoji,
+            label: item.label,
+          };
+        } else {
+          const item =
+            SAFE_TYPES[Math.floor(Math.random() * SAFE_TYPES.length)];
+          next[idx] = {
+            id: idx,
+            kind: "safe",
+            emoji: item.emoji,
+            label: item.label,
+          };
+        }
+        return next;
+      });
+    }, 650);
+  };
+
+  const handleStopClick = () => {
+    playTone("click", muted);
+    triggerHaptic(15);
+    stopGame();
+    setFlashMsg("Paused. Tap Start to play again.");
+  };
+
+  const handleTileTap = (tile: StreetTile) => {
+    if (!running) return;
+
+    if (!tile.kind) {
+      playTone("click", muted);
+      triggerHaptic(8);
       return;
     }
 
-    const nextFlipped = [...flipped, idx];
-    setFlipped(nextFlipped);
+    if (tile.kind === "honk") {
+      setScore((s) => s + 10);
+      playTone("pop", muted);
+      triggerHaptic(18);
+      setFlashMsg("🤫 Calmed! +10");
+    } else {
+      setScore((s) => Math.max(0, s - 10));
+      playTone("honk", muted);
+      triggerHaptic([35, 40, 35]);
+      setFlashMsg(`Careful! Let ${tile.label} pass (-10)`);
+    }
 
-    if (nextFlipped.length === 2) {
-      setMoves((m) => m + 1);
-      const [first, second] = nextFlipped;
-      if (cards[first].symbol === cards[second].symbol) {
-        setMatched((prev) => [...prev, first, second]);
-        setFlipped([]);
-      } else {
-        setTimeout(() => setFlipped([]), 700);
+    setGrid((prev) =>
+      prev.map((t) =>
+        t.id === tile.id ? { id: t.id, kind: null, emoji: "", label: "" } : t
+      )
+    );
+  };
+
+  const handleShareScore = async () => {
+    playTone("click", muted);
+    triggerHaptic(15);
+    const shareScore = Math.max(score, bestScore);
+    const text = `I scored ${shareScore} Calm pts in "Calm the Street" on No Horn Kokrajhar! 🤫🌿 Can you beat my score?`;
+    const url = typeof window !== "undefined" ? window.location.href : "";
+
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({
+          title: "No Horn Kokrajhar — Calm the Street",
+          text,
+          url,
+        });
+        return;
+      } catch {
+        // User cancelled or share failed; fall back to clipboard
+      }
+    }
+
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(`${text} ${url}`.trim());
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch {
+        // Ignore clipboard errors
       }
     }
   };
 
-  const resetGame = () => {
-    setCards(createShuffledDeck());
-    setFlipped([]);
-    setMatched([]);
-    setMoves(0);
+  const toggleMute = () => {
+    const nextMuted = !muted;
+    setMuted(nextMuted);
+    if (!nextMuted) {
+      playTone("click", false);
+    }
+    triggerHaptic(12);
   };
 
-  const allMatched = matched.length === cards.length;
+  const showShare = !running && (score > 0 || bestScore > 0);
 
   return (
-    <div className="rounded-2xl bg-white border border-stone-200/90 border-t-4 border-t-[#F5B700] p-6 shadow-sm">
-      <h3 className="text-lg font-extrabold text-[#1D1636]">Kokrajhar pairs</h3>
-      <p className="mt-1 text-xs sm:text-sm text-stone-600">
-        Match the six pairs in as few moves as you can.
-      </p>
+    <section
+      id="play"
+      className="bg-[#FAF8F0] py-14 px-4 sm:px-6 border-t border-stone-200/70"
+    >
+      <div className="max-w-xl mx-auto">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1D1636]">
+              Calm the street
+            </h2>
+            <p className="mt-1 text-sm text-stone-600">
+              20-second rush. Tap honking vehicles to shush them, spare 🚑 🚶 🚲.
+            </p>
+          </div>
 
-      <div className="mt-4 grid grid-cols-4 gap-2.5 max-w-xs mx-auto">
-        {cards.map((card, idx) => {
-          const isRevealed = flipped.includes(idx) || matched.includes(idx);
-          return (
-            <button
-              key={card.id}
-              type="button"
-              onClick={() => handleCardClick(idx)}
-              aria-label={`Card ${idx + 1}`}
-              className={`aspect-square rounded-lg flex items-center justify-center text-2xl transition-all cursor-pointer ${
-                isRevealed
-                  ? "bg-[#FFFDF7] border-2 border-[#0F5132] scale-95"
-                  : "bg-[#14532d] hover:bg-[#166534] shadow-sm"
-              }`}
-            >
-              {isRevealed ? card.symbol : ""}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="mt-4 flex items-center justify-between text-xs sm:text-sm font-semibold text-[#1D1636]">
-        <span>
-          {allMatched
-            ? `All 6 pairs matched in ${moves} moves!`
-            : moves === 0
-            ? "Tap a card."
-            : `Moves: ${moves} · Pairs: ${matched.length / 2}/6`}
-        </span>
-        {moves > 0 && (
           <button
             type="button"
-            onClick={resetGame}
-            className="text-xs font-bold text-[#0F5132] hover:underline cursor-pointer"
+            onClick={toggleMute}
+            aria-label={muted ? "Unmute game sounds" : "Mute game sounds"}
+            className="touch-manipulation rounded-full bg-white border border-stone-200 px-3.5 py-1.5 text-xs font-semibold text-[#1D1636] hover:bg-stone-50 active:scale-95 transition-all cursor-pointer"
           >
-            Reset
+            {muted ? "🔇 Muted" : "🔊 Sound"}
           </button>
-        )}
-      </div>
-    </div>
-  );
-}
+        </div>
 
-/* -------------------------------------------------------------------------- */
-/* Exported Section                                                           */
-/* -------------------------------------------------------------------------- */
-export function QuietGames() {
-  return (
-    <section id="play" className="bg-[#FAF8F0] py-14 px-4 sm:px-6 border-t border-stone-200/70">
-      <div className="max-w-4xl mx-auto">
-        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1D1636]">
-          Play the quiet games
-        </h2>
-        <p className="mt-1.5 text-sm text-stone-600">
-          Three small games. Each one is a habit in disguise.
-        </p>
+        <div className="mt-6 rounded-2xl bg-white border border-stone-200/90 border-t-4 border-t-[#F5B700] p-5 sm:p-6 shadow-sm select-none">
+          <div className="flex items-center justify-between text-xs sm:text-sm font-bold text-[#1D1636] bg-[#FAF8F0] rounded-xl px-3.5 py-2 border border-stone-200/70">
+            <span>Score: {score}</span>
+            {bestScore > 0 && (
+              <span className="text-[#0F5132]">Best: {bestScore}</span>
+            )}
+            <span className={timeLeft <= 5 && running ? "text-[#C81D25]" : ""}>
+              ⏱ {timeLeft}s
+            </span>
+          </div>
 
-        <div className="mt-7 grid grid-cols-1 md:grid-cols-2 gap-5">
-          <HoldYourHornGame />
-          <HornOrWaitGame />
-          <KokrajharPairsGame />
+          <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3">
+            {grid.map((tile) => (
+              <button
+                key={tile.id}
+                type="button"
+                onClick={() => handleTileTap(tile)}
+                disabled={!running}
+                aria-label={tile.label || "Empty road"}
+                className={`touch-manipulation h-20 sm:h-24 rounded-xl flex flex-col items-center justify-center transition-all active:scale-90 cursor-pointer ${
+                  tile.kind === "honk"
+                    ? "bg-[#C81D25]/10 border-2 border-[#C81D25] shadow-sm"
+                    : tile.kind === "safe"
+                    ? "bg-[#0F5132]/10 border-2 border-[#0F5132]"
+                    : "bg-stone-100 border border-stone-200/80"
+                }`}
+              >
+                {tile.kind ? (
+                  <>
+                    <span className="text-3xl leading-none">{tile.emoji}</span>
+                    <span className="text-[11px] font-bold mt-1 text-[#1D1636]">
+                      {tile.kind === "honk" ? "📢 Tap!" : "Pass"}
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-stone-300 text-xs">···</span>
+                )}
+              </button>
+            ))}
+          </div>
+
+          <p className="mt-3 text-center text-xs sm:text-sm font-semibold text-[#1D1636] min-h-[1.25rem]">
+            {flashMsg}
+          </p>
+
+          <div className="mt-4 flex flex-col sm:flex-row gap-2.5">
+            <button
+              type="button"
+              onClick={running ? handleStopClick : startGame}
+              className={`touch-manipulation min-h-[48px] flex-1 rounded-xl px-5 py-2.5 text-sm font-bold transition-all active:scale-95 cursor-pointer ${
+                running
+                  ? "bg-stone-200 text-[#1D1636] hover:bg-stone-300"
+                  : "bg-[#F5B700] text-[#1D1636] hover:bg-[#dca400]"
+              }`}
+            >
+              {running ? "Stop" : timeLeft === 0 ? "Play again" : "Start 20s rush"}
+            </button>
+
+            {showShare && (
+              <button
+                type="button"
+                onClick={handleShareScore}
+                className="touch-manipulation min-h-[48px] sm:w-auto rounded-xl bg-[#0F5132] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0b3d25] active:scale-95 transition-all cursor-pointer"
+              >
+                {copied ? "✓ Score copied!" : "📤 Share score"}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </section>
