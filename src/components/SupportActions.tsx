@@ -97,14 +97,20 @@ export function SupportActions() {
 
       {/* Hashtag Pill */}
       <div className="flex flex-col items-center gap-3">
-        <button
-          type="button"
-          onClick={handleCopyTag}
-          className="w-full max-w-3xl rounded-full bg-[#135029] hover:bg-[#0F4020] text-[#E5A913] py-4 px-8 text-lg sm:text-2xl font-extrabold tracking-wide text-center transition-colors shadow-md cursor-pointer"
-          aria-label="Copy #ISupportHornFreeKokrajhar hashtag"
+        <a
+          href={`https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.facebook.com%2FhornFreeKokrajhar%2F&quote=${encodeURIComponent("I am excited to support the Kokrajhar Horn Free Town movement! Let's make our streets calmer, quieter, and more welcoming for everyone—starting January 2027. Join me and take the pledge! #ISupportHornFreeKokrajhar")}&hashtag=%23ISupportHornFreeKokrajhar`}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => {
+            navigator.clipboard?.writeText(
+              "I am excited to support the Kokrajhar Horn Free Town movement! Let's make our streets calmer, quieter, and more welcoming for everyone—starting January 2027. Join me and take the pledge! #ISupportHornFreeKokrajhar"
+            );
+          }}
+          className="w-full max-w-3xl rounded-full bg-[#135029] hover:bg-[#0F4020] text-[#E5A913] py-4 px-8 text-lg sm:text-2xl font-extrabold tracking-wide text-center transition-colors shadow-md cursor-pointer block"
+          aria-label="Share #ISupportHornFreeKokrajhar on Facebook"
         >
           #ISupportHornFreeKokrajhar
-        </button>
+        </a>
         {pledged && (
           <p className="text-sm font-semibold text-[#135029]" role="status">
             Thank you for taking the pledge to keep Kokrajhar horn-free!

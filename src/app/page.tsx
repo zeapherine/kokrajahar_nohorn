@@ -94,13 +94,17 @@ export default function HomePage() {
           <PatternBorder orientation="vertical" variant="dokhona" />
         </aside>
 
-        <main className="flex-1 min-w-0 overflow-x-hidden">
+        <main className="flex-1 min-w-0 overflow-x-hidden bg-boro-weave">
           {/* 1. TAPESTRY SPLIT HERO */}
           <section
             id="about"
-            className="max-w-7xl mx-auto px-4 sm:px-8 pt-10 pb-16 sm:pt-14 sm:pb-24"
+            className="relative max-w-7xl mx-auto px-4 sm:px-8 pt-10 pb-16 sm:pt-14 sm:pb-24"
             aria-labelledby="hero-heading"
           >
+            {/* Subtle floating Shikri Agor (Bagurumba butterfly) background motif */}
+            <div className="pointer-events-none absolute top-8 right-10 opacity-15 animate-bagurumba hidden md:block" aria-hidden="true">
+              <ShikriAgorIcon className="w-24 h-24" />
+            </div>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div className="lg:col-span-6 space-y-6">
                 <div className="inline-flex items-center gap-3 rounded-full bg-[#0F5132]/10 border border-[#0F5132]/25 px-4 py-1.5">
@@ -122,9 +126,9 @@ export default function HomePage() {
                   </p>
                 </div>
 
-                <p className="font-serif italic text-xl sm:text-2xl text-[#1D1636]/85 leading-relaxed">
-                  A civic movement to make Kokrajhar a silent, welcoming tourist zone—woven
-                  with Bodo heritage, Bathou harmony, and community warmth.
+                <p className="font-serif italic text-xl sm:text-2xl text-[#1D1636]/90 leading-relaxed">
+                  No unnecessary honking. Calm streets, peaceful schools, and a welcoming
+                  tourist town—starting January 2027, Kokrajhar chooses patience over noise.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -147,7 +151,7 @@ export default function HomePage() {
                 <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-[#F5B700] aspect-[4/3] bg-[#1D1636]">
                   <Image
                     src="/images/kokrajhar-hero.jpg"
-                    alt="Aerial illustration of Kokrajhar town with lush greenery and calm streets"
+                    alt="Aerial illustration of Kokrajhar town with lush greenery and calm, horn-free streets"
                     fill
                     priority
                     sizes="(max-width: 1024px) 100vw, 50vw"
@@ -157,12 +161,15 @@ export default function HomePage() {
                     className="absolute inset-0 bg-gradient-to-t from-[#1D1636]/80 via-transparent to-transparent"
                     aria-hidden="true"
                   />
+                  <div className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full bg-[#C81D25] px-3.5 py-1.5 text-[11px] font-extrabold tracking-widest text-[#FFFDF7] shadow-md">
+                    NO HORN ZONE · 2027
+                  </div>
                   <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 rounded-2xl bg-[#FFFDF7]/95 backdrop-blur-sm px-4 py-3 border border-[#1D1636]/15 shadow-lg">
                     <div className="flex items-center gap-3">
                       <ShikriAgorIcon className="w-8 h-8 shrink-0" />
                       <div>
                         <p className="text-[10px] font-extrabold tracking-[0.2em] text-[#C81D25] uppercase">
-                          Civic Movement
+                          Silent &amp; Welcoming
                         </p>
                         <p className="text-xs sm:text-sm font-extrabold text-[#1D1636]">
                           #ISupportHornFreeKokrajhar
@@ -241,7 +248,7 @@ export default function HomePage() {
                     key={inst.name}
                     className="rounded-2xl bg-[#FFFDF7]/5 border border-[#FFFDF7]/15 p-7 flex flex-col items-center text-center gap-4"
                   >
-                    <div className="w-16 h-16 rounded-2xl bg-[#FFFDF7] flex items-center justify-center shadow-md">
+                    <div className="w-16 h-16 rounded-2xl bg-[#FFFDF7] flex items-center justify-center shadow-md animate-siphung">
                       {inst.icon}
                     </div>
                     <div>
@@ -260,7 +267,10 @@ export default function HomePage() {
           </section>
 
           {/* 4. JOIN & SUPPORT */}
-          <section id="join" className="max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-24">
+          <section id="join" className="relative max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-24">
+            <div className="pointer-events-none absolute top-12 left-8 opacity-15 animate-bagurumba hidden md:block" aria-hidden="true">
+              <SijouPlantIcon className="w-20 h-20" />
+            </div>
             <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
               <p className="text-xs font-extrabold tracking-[0.25em] text-[#C81D25] uppercase">
                 Be Part Of It
