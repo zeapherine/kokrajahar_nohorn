@@ -597,13 +597,15 @@ export function SupportActions() {
               >
                 {sharedStreak ? "Copied streak!" : "Share my streak"}
               </button>
-              <button
-                type="button"
-                onClick={resetChallenge}
-                className="px-2 py-1.5 text-xs text-stone-500 underline hover:text-stone-700 cursor-pointer"
-              >
-                Reset
-              </button>
+              {completedCount === 7 && (
+                <button
+                  type="button"
+                  onClick={resetChallenge}
+                  className="px-2 py-1.5 text-xs text-stone-500 underline hover:text-stone-700 cursor-pointer"
+                >
+                  Reset
+                </button>
+              )}
             </div>
           )}
         </div>
