@@ -1,56 +1,57 @@
+"use client";
+
 import React from "react";
 import { BrandLogo } from "./BrandLogo";
-import { ParrowMegonIcon } from "./BodoMotifs";
 
 export function Navbar() {
-  const links = [
-    { href: "#about", label: "Story" },
-    { href: "#vision", label: "Vision" },
-    { href: "#join", label: "Pledge" },
-    { href: "#contact", label: "Contact" },
-  ];
-
   return (
-    <header className="sticky top-0 z-50 bg-[#FFFDF7]/95 backdrop-blur-md border-b-2 border-[#F5B700] shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-50 w-full bg-[#FFFDF7]/95 backdrop-blur-md border-b border-stone-200/80">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <a
-          href="#about"
-          className="flex items-center gap-3 group focus:outline-none"
-          aria-label="Kokrajhar Horn Free Town Home"
+          href="#"
+          className="flex items-center gap-2.5 group focus:outline-none"
         >
-          <BrandLogo size={40} className="transition-transform group-hover:scale-105" />
-          <div className="leading-tight">
-            <span className="block text-sm sm:text-base font-extrabold tracking-widest text-[#1D1636]">
-              KOKRAJHAR
-            </span>
-            <span className="block text-[10px] font-bold tracking-[0.22em] text-[#C81D25]">
-              HORN FREE TOWN
-            </span>
-          </div>
+          <BrandLogo className="w-7 h-7 shrink-0 transition-transform group-hover:scale-105" />
+          <span className="font-bold text-sm sm:text-base tracking-tight text-[#0F5132]">
+            Kokrajhar horn free
+          </span>
         </a>
 
-        <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-4">
-          {links.map((item, idx) => (
-            <React.Fragment key={item.href}>
-              <a
-                href={item.href}
-                className="px-2 py-1 text-sm font-semibold text-[#1D1636]/85 hover:text-[#C81D25] transition-colors"
-              >
-                {item.label}
-              </a>
-              {idx < links.length - 1 && (
-                <ParrowMegonIcon className="w-3.5 h-3.5 opacity-80" />
-              )}
-            </React.Fragment>
-          ))}
+        <nav className="hidden sm:flex items-center gap-6 text-sm font-medium text-[#1D1636]/80">
+          <a href="#why" className="hover:text-[#0F5132] transition-colors">
+            Why
+          </a>
+          <a href="#messages" className="hover:text-[#0F5132] transition-colors">
+            Messages
+          </a>
+          <a href="#join" className="hover:text-[#0F5132] transition-colors">
+            Join
+          </a>
+          <a href="#play" className="hover:text-[#0F5132] transition-colors">
+            Play
+          </a>
+          <a
+            href="#join"
+            className="inline-flex items-center justify-center rounded-full bg-[#C81D25] px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-[#a6171e] transition-colors"
+          >
+            I support
+          </a>
         </nav>
 
-        <a
-          href="#join"
-          className="inline-flex items-center justify-center rounded-full bg-[#C81D25] hover:bg-[#A6171E] text-[#FFFDF7] px-5 sm:px-7 py-2 text-xs sm:text-sm font-bold tracking-widest transition-colors shadow-sm"
-        >
-          I SUPPORT
-        </a>
+        <div className="flex sm:hidden items-center gap-2">
+          <a
+            href="#play"
+            className="text-xs font-semibold text-[#0F5132] px-2.5 py-1.5"
+          >
+            Play
+          </a>
+          <a
+            href="#join"
+            className="inline-flex items-center justify-center rounded-full bg-[#C81D25] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm"
+          >
+            I support
+          </a>
+        </div>
       </div>
     </header>
   );

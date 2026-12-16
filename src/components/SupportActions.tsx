@@ -1,127 +1,577 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+
+const PLEDGE_STORAGE_KEY = "horn_free_pledge_v1";
+const CHALLENGE_STORAGE_KEY = "horn_free_quiet_log_v1";
+const BASE_SUPPORTER_COUNT = 0;
+const PLEDGE_SCRIPT_URL = process.env.NEXT_PUBLIC_PLEDGE_SCRIPT_URL ?? "";
+
+type QuietEntry = { day: number; date: string };
+
+const DAILY_PROMPTS = [
+  "Let pedestrians cross without honking.",
+  "Wait 3 extra seconds before touching the horn.",
+  "Give way to cyclists and e-rickshaws with patience.",
+  "Keep school and hospital zones completely quiet.",
+  "Use your brakes and eyes, not your horn.",
+  "Stay calm in traffic—your patience sets the tone.",
+  "Celebrate 7 quiet days and inspire another driver.",
+];
+
+function getTodayKey(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
 
 export function SupportActions() {
-  const [pledged, setPledged] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [name, setName] = useState("");
+  const [driveFor, setDriveFor] = useState("");
+  const [agreed, setAgreed] = useState(false);
+  const [pledgedNumber, setPledgedNumber] = useState<number | null>(null);
+  const [supporterCount, setSupporterCount] = useState(BASE_SUPPORTER_COUNT);
+  const [quietLog, setQuietLog] = useState<QuietEntry[]>([]);
+  const [todayKey, setTodayKey] = useState("");
+  const [copiedTag, setCopiedTag] = useState(false);
+  const [sharedPledge, setSharedPledge] = useState(false);
+  const [sharedStreak, setSharedStreak] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    setTodayKey(getTodayKey());
+    try {
+      const savedPledge = localStorage.getItem(PLEDGE_STORAGE_KEY);
+      if (savedPledge) {
+        const parsed = JSON.parse(savedPledge) as {
+          name?: string;
+          driveFor?: string;
+          pledgedNumber?: number;
+        };
+        if (parsed.name && parsed.pledgedNumber) {
+          setName(parsed.name);
+          setDriveFor(parsed.driveFor ?? "");
+          setAgreed(true);
+          setPledgedNumber(parsed.pledgedNumber);
+          setSupporterCount(parsed.pledgedNumber);
+        }
+      }
+
+      const savedLog = localStorage.getItem(CHALLENGE_STORAGE_KEY);
+      if (savedLog) {
+        const parsedLog = JSON.parse(savedLog);
+        if (Array.isArray(parsedLog)) {
+          setQuietLog(
+            parsedLog.filter(
+              (entry): entry is QuietEntry =>
+                typeof entry === "object" &&
+                entry !== null &&
+                typeof entry.day === "number" &&
+                typeof entry.date === "string" &&
+                entry.day >= 1 &&
+                entry.day <= 7
+            )
+          );
+        }
+      }
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+
+    if (PLEDGE_SCRIPT_URL) {
+      fetch(PLEDGE_SCRIPT_URL)
+        .then((res) => res.json())
+        .then((data: { count?: number }) => {
+          if (typeof data.count === "number" && data.count >= BASE_SUPPORTER_COUNT) {
+            setSupporterCount(data.count);
+          }
+        })
+        .catch(() => {
+          // Keep local/base count if offline or script unavailable
+        });
+    }
+  }, []);
+
+  const handlePledge = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pledgedNumber !== null || isSubmitting) return;
+
+    const trimmedName = name.trim();
+    if (!trimmedName) {
+      setFormError("Please enter your name to take the pledge.");
+      return;
+    }
+    if (!agreed) {
+      setFormError("Please check the pledge box to continue.");
+      return;
+    }
+
+    setFormError("");
+    setIsSubmitting(true);
+
+    try {
+      let nextCount = supporterCount + 1;
+
+      if (PLEDGE_SCRIPT_URL) {
+        const res = await fetch(PLEDGE_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            name: trimmedName,
+            driveFor: driveFor.trim(),
+          }),
+        });
+        if (!res.ok) {
+          throw new Error("Failed to save pledge");
+        }
+        const data = (await res.json()) as { count?: number; error?: string };
+        if (data.error) {
+          throw new Error(data.error);
+        }
+        if (typeof data.count === "number") {
+          nextCount = data.count;
+        }
+      }
+
+      setSupporterCount(nextCount);
+      setPledgedNumber(nextCount);
+
+      try {
+        localStorage.setItem(
+          PLEDGE_STORAGE_KEY,
+          JSON.stringify({
+            name: trimmedName,
+            driveFor: driveFor.trim(),
+            pledgedNumber: nextCount,
+          })
+        );
+      } catch {
+        // Ignore storage errors
+      }
+    } catch {
+      setFormError("Could not save your pledge right now. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const completedCount = quietLog.length;
+  const checkedInToday =
+    todayKey !== "" && quietLog.some((entry) => entry.date === todayKey);
+  const nextAvailableDay =
+    todayKey !== "" && completedCount < 7 && !checkedInToday
+      ? completedCount + 1
+      : null;
+
+  const handleCheckInDay = (day: number) => {
+    if (day !== nextAvailableDay) return;
+    const nextLog = [...quietLog, { day, date: todayKey }];
+    setQuietLog(nextLog);
+    try {
+      localStorage.setItem(CHALLENGE_STORAGE_KEY, JSON.stringify(nextLog));
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const resetChallenge = () => {
+    setQuietLog([]);
+    try {
+      localStorage.removeItem(CHALLENGE_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const handleShareStreak = async () => {
+    if (completedCount === 0) return;
+    const driverPart = pledgedNumber ? ` (Quiet Driver #${pledgedNumber})` : "";
+    const text =
+      completedCount === 7
+        ? `I completed all 7 quiet days${driverPart}! Honk only to prevent danger. #ISupportHornFreeKokrajhar`
+        : `I'm on Day ${completedCount} of 7 in the Quiet Challenge${driverPart}! #ISupportHornFreeKokrajhar`;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: "7-Day Quiet Challenge",
+          text,
+          url: window.location.href,
+        });
+      } else {
+        await navigator.clipboard.writeText(`${text} ${window.location.href}`);
+        setSharedStreak(true);
+        setTimeout(() => setSharedStreak(false), 2000);
+      }
+    } catch {
+      // Ignore share cancellation or clipboard errors
+    }
+  };
+
+  const handleDownloadStreakCard = () => {
+    if (completedCount === 0) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    // Background
+    ctx.fillStyle = "#FFFDF7";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Top accent stripe
+    ctx.fillStyle = "#0F5132";
+    ctx.fillRect(0, 0, 360, 20);
+    ctx.fillStyle = "#C81D25";
+    ctx.fillRect(360, 0, 360, 20);
+    ctx.fillStyle = "#F5B700";
+    ctx.fillRect(720, 0, 360, 20);
+
+    // Hashtag pill
+    ctx.fillStyle = "#0F5132";
+    ctx.beginPath();
+    ctx.roundRect(240, 140, 600, 72, 36);
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 30px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("#ISupportHornFreeKokrajhar", 540, 187);
+
+    // Main title
+    ctx.fillStyle = "#1D1636";
+    ctx.font = "bold 64px sans-serif";
+    ctx.fillText("7-Day Quiet Challenge", 540, 340);
+
+    // Progress number
+    ctx.fillStyle = "#C81D25";
+    ctx.font = "bold 140px sans-serif";
+    ctx.fillText(`${completedCount} / 7`, 540, 520);
+
+    ctx.fillStyle = "#1D1636";
+    ctx.font = "600 38px sans-serif";
+    ctx.fillText(
+      completedCount === 7 ? "Quiet Days Complete!" : "Quiet Days Completed",
+      540,
+      590
+    );
+
+    // 7 day circles
+    const startX = 180;
+    const gap = 120;
+    for (let i = 1; i <= 7; i++) {
+      const cx = startX + (i - 1) * gap;
+      const cy = 740;
+      const done = i <= completedCount;
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+      ctx.fillStyle = done ? "#0F5132" : "#FFFFFF";
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#0F5132";
+      ctx.stroke();
+
+      ctx.fillStyle = done ? "#FFFFFF" : "#0F5132";
+      ctx.font = "bold 34px sans-serif";
+      ctx.fillText(done ? "✓" : String(i), cx, cy + 12);
+    }
+
+    // Quiet Driver badge if pledged
+    if (pledgedNumber) {
+      ctx.fillStyle = "#0F5132";
+      ctx.font = "bold 40px sans-serif";
+      ctx.fillText(`Quiet Driver #${pledgedNumber}`, 540, 910);
+    }
+
+    // Footer
+    ctx.fillStyle = "#57534E";
+    ctx.font = "italic 32px serif";
+    ctx.fillText("I honk only to prevent danger.", 540, 1140);
+    ctx.font = "bold 28px sans-serif";
+    ctx.fillStyle = "#0F5132";
+    ctx.fillText("Horn-Free Kokrajhar", 540, 1210);
+
+    const link = document.createElement("a");
+    link.download = `horn-free-day-${completedCount}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  };
+
+  const handleSharePledge = async () => {
+    if (!pledgedNumber) return;
+    const text = `I'm Quiet Driver #${pledgedNumber}! I pledge to honk only to prevent danger. #ISupportHornFreeKokrajhar`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ text });
+      } else {
+        await navigator.clipboard.writeText(text);
+        setSharedPledge(true);
+        setTimeout(() => setSharedPledge(false), 2000);
+      }
+    } catch {
+      // Ignore share cancellation or clipboard errors
+    }
+  };
 
   const handleCopyTag = async () => {
     try {
       await navigator.clipboard.writeText("#ISupportHornFreeKokrajhar");
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      setCopiedTag(true);
+      setTimeout(() => setCopiedTag(false), 2000);
     } catch {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      // Clipboard may be unavailable in some contexts
     }
   };
 
   return (
-    <div className="space-y-10">
-      {/* 4 Action Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {/* 1. Take the Pledge */}
-        <button
-          type="button"
-          onClick={() => setPledged(true)}
-          className="group text-left bg-white rounded-xl shadow-sm border border-[#135029]/10 overflow-hidden flex flex-col justify-between transition-transform hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-[#135029]"
-        >
-          <div className="p-7 flex flex-col items-center text-center gap-4">
-            <div className="w-16 h-16 rounded-full border-2 border-[#135029] flex items-center justify-center">
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <rect x="5" y="3" width="14" height="18" rx="2" stroke="#135029" strokeWidth="1.8" />
-                <line x1="8" y1="8" x2="16" y2="8" stroke="#135029" strokeWidth="1.8" />
-                <line x1="8" y1="12" x2="14" y2="12" stroke="#135029" strokeWidth="1.8" />
-                <path d="M9 16.5L11 18.5L15.5 14" stroke="#B9201D" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
-            <h3 className="text-sm font-extrabold tracking-widest text-[#135029]">
-              {pledged ? "PLEDGE TAKEN ✓" : "TAKE THE PLEDGE"}
-            </h3>
-          </div>
-          <div className="h-2.5 w-full bg-[#135029]" />
-        </button>
+    <section id="join" className="py-14 px-4 sm:px-6 bg-[#FFFDF7]">
+      <div className="max-w-4xl mx-auto">
+        <div className="text-center">
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1D1636]">
+            Show your support
+          </h2>
+          <p className="mt-2 font-serif italic text-sm sm:text-base text-stone-600">
+            Take the pledge, wear the sticker, volunteer, or share the movement.
+          </p>
+        </div>
 
-        {/* 2. Wear the Sticker */}
-        <div className="bg-white rounded-xl shadow-sm border border-[#135029]/10 overflow-hidden flex flex-col justify-between">
-          <div className="p-7 flex flex-col items-center text-center gap-4">
-            <div className="w-16 h-16 rounded-full border-2 border-[#B9201D] flex items-center justify-center">
-              <svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-                <circle cx="20" cy="20" r="16" fill="#135029" />
-                <polygon points="20,7 33,20 20,33 7,20" fill="none" stroke="#E5A913" strokeWidth="2" />
-                <polygon points="20,13 27,20 20,27 13,20" fill="#B9201D" />
-              </svg>
-            </div>
-            <h3 className="text-sm font-extrabold tracking-widest text-[#135029]">
+        {/* 4 Support Cards */}
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <a
+            href="#pledge-form"
+            className="rounded-xl bg-white border border-stone-200 border-b-4 border-b-[#0F5132] p-5 text-center shadow-sm hover:shadow-md transition-shadow"
+          >
+            <div className="text-2xl mb-2">📝</div>
+            <h3 className="text-xs font-extrabold tracking-wider text-[#0F5132] uppercase">
+              TAKE THE PLEDGE
+            </h3>
+            <p className="mt-1.5 text-xs text-stone-600 leading-relaxed">
+              Get your Quiet Driver number below.
+            </p>
+          </a>
+
+          <div className="rounded-xl bg-white border border-stone-200 border-b-4 border-b-[#C81D25] p-5 text-center shadow-sm">
+            <div className="text-2xl mb-2">🔰</div>
+            <h3 className="text-xs font-extrabold tracking-wider text-[#0F5132] uppercase">
               WEAR THE STICKER
             </h3>
+            <p className="mt-1.5 text-xs text-stone-600 leading-relaxed">
+              Peel it. Wear it with pride.
+            </p>
           </div>
-          <div className="h-2.5 w-full bg-[#B9201D]" />
-        </div>
 
-        {/* 3. Volunteer */}
-        <div className="bg-white rounded-xl shadow-sm border border-[#135029]/10 overflow-hidden flex flex-col justify-between">
-          <div className="p-7 flex flex-col items-center text-center gap-4">
-            <div className="w-16 h-16 rounded-full border-2 border-[#E5A913] flex items-center justify-center">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="12" cy="6" r="2.5" fill="#E6B89C" />
-                <rect x="9.5" y="9.5" width="5" height="7" rx="1.5" fill="#B9201D" />
-                <path d="M10 16.5L9 21M14 16.5L15 21M14.5 11L18.5 7.5" stroke="#15281C" strokeWidth="1.8" strokeLinecap="round" />
-              </svg>
-            </div>
-            <h3 className="text-sm font-extrabold tracking-widest text-[#135029]">
+          <div className="rounded-xl bg-white border border-stone-200 border-b-4 border-b-[#F5B700] p-5 text-center shadow-sm">
+            <div className="text-2xl mb-2">🙋</div>
+            <h3 className="text-xs font-extrabold tracking-wider text-[#0F5132] uppercase">
               VOLUNTEER
             </h3>
+            <p className="mt-1.5 text-xs text-stone-600 leading-relaxed">
+              Join the youth network at your school or college.
+            </p>
           </div>
-          <div className="h-2.5 w-full bg-[#E5A913]" />
-        </div>
 
-        {/* 4. Share the Tag */}
-        <button
-          type="button"
-          onClick={handleCopyTag}
-          className="group text-left bg-white rounded-xl shadow-sm border border-[#135029]/10 overflow-hidden flex flex-col justify-between transition-transform hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-[#135029]"
-        >
-          <div className="p-7 flex flex-col items-center text-center gap-4">
-            <div className="w-16 h-16 rounded-full border-2 border-[#135029] flex items-center justify-center">
-              <span className="text-3xl font-extrabold text-[#B9201D]">#</span>
-            </div>
-            <h3 className="text-sm font-extrabold tracking-widest text-[#135029]">
+          <button
+            type="button"
+            onClick={handleCopyTag}
+            className="rounded-xl bg-white border border-stone-200 border-b-4 border-b-[#0F5132] p-5 text-center shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+          >
+            <div className="text-2xl mb-2">#️⃣</div>
+            <h3 className="text-xs font-extrabold tracking-wider text-[#0F5132] uppercase">
               SHARE THE TAG
             </h3>
-          </div>
-          <div className="h-2.5 w-full bg-[#135029]" />
-        </button>
-      </div>
+            <p className="mt-1.5 text-xs text-stone-600 leading-relaxed">
+              {copiedTag
+                ? "Copied #ISupportHornFreeKokrajhar!"
+                : "Post with #ISupportHornFreeKokrajhar."}
+            </p>
+          </button>
+        </div>
 
-      {/* Hashtag Pill */}
-      <div className="flex flex-col items-center gap-3">
-        <a
-          href={`https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.facebook.com%2FhornFreeKokrajhar%2F&quote=${encodeURIComponent("I am excited to support the Kokrajhar Horn Free Town movement! Let's make our streets calmer, quieter, and more welcoming for everyone—starting January 2027. Join me and take the pledge! #ISupportHornFreeKokrajhar")}&hashtag=%23ISupportHornFreeKokrajhar`}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => {
-            navigator.clipboard?.writeText(
-              "I am excited to support the Kokrajhar Horn Free Town movement! Let's make our streets calmer, quieter, and more welcoming for everyone—starting January 2027. Join me and take the pledge! #ISupportHornFreeKokrajhar"
-            );
-          }}
-          className="w-full max-w-3xl rounded-full bg-[#135029] hover:bg-[#0F4020] text-[#E5A913] py-4 px-8 text-lg sm:text-2xl font-extrabold tracking-wide text-center transition-colors shadow-md cursor-pointer block"
-          aria-label="Share #ISupportHornFreeKokrajhar on Facebook"
+        {/* Pledge Form */}
+        <form
+          id="pledge-form"
+          onSubmit={handlePledge}
+          className="mt-10 max-w-xl mx-auto space-y-4"
         >
-          #ISupportHornFreeKokrajhar
-        </a>
-        {pledged && (
-          <p className="text-sm font-semibold text-[#135029]" role="status">
-            Thank you for taking the pledge to keep Kokrajhar horn-free!
+          <div>
+            <label
+              htmlFor="pledge-name"
+              className="block text-xs font-semibold text-stone-700 mb-1"
+            >
+              Your name
+            </label>
+            <input
+              id="pledge-name"
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full rounded-lg border border-stone-300 bg-[#FAF8F0] px-3.5 py-2.5 text-sm text-[#1D1636] focus:border-[#0F5132] focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="pledge-for"
+              className="block text-xs font-semibold text-stone-700 mb-1"
+            >
+              I drive, ride or walk for...
+            </label>
+            <input
+              id="pledge-for"
+              type="text"
+              value={driveFor}
+              onChange={(e) => setDriveFor(e.target.value)}
+              placeholder="a name that matters to you"
+              className="w-full rounded-lg border border-stone-300 bg-[#FAF8F0] px-3.5 py-2.5 text-sm text-[#1D1636] placeholder:text-stone-400 focus:border-[#0F5132] focus:outline-none"
+            />
+          </div>
+
+          <label className="flex items-start gap-2.5 text-xs text-stone-700 cursor-pointer">
+            <input
+              type="checkbox"
+              required
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              className="mt-0.5 rounded border-stone-300 text-[#0F5132] focus:ring-[#0F5132]"
+            />
+            <span>
+              I will honk only to prevent danger, wait, give way and treat every
+              road user with dignity.
+            </span>
+          </label>
+
+          {formError && (
+            <p role="alert" className="text-xs font-medium text-[#C81D25]">
+              {formError}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={pledgedNumber !== null || isSubmitting}
+            className={`w-full rounded-full py-3 text-sm font-bold text-white shadow-sm transition-colors ${
+              pledgedNumber !== null
+                ? "bg-[#0F5132] cursor-default"
+                : isSubmitting
+                  ? "bg-[#C81D25]/70 cursor-wait"
+                  : "bg-[#C81D25] hover:bg-[#a6171e] cursor-pointer"
+            }`}
+          >
+            {pledgedNumber !== null
+              ? "Pledge recorded ✓"
+              : isSubmitting
+                ? "Saving pledge..."
+                : "Take the pledge"}
+          </button>
+
+          {pledgedNumber && (
+            <div
+              aria-live="polite"
+              className="rounded-xl bg-[#0F5132]/10 border border-[#0F5132]/30 p-3.5 text-center text-xs sm:text-sm font-semibold text-[#0F5132] space-y-2"
+            >
+              <p>
+                Thank you, {name}! You are Quiet Driver #{pledgedNumber}.
+              </p>
+              <button
+                type="button"
+                onClick={handleSharePledge}
+                className="inline-flex items-center rounded-full bg-[#0F5132] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#0c4128] transition-colors cursor-pointer"
+              >
+                {sharedPledge ? "Copied share text!" : "Share my Quiet Driver #"}
+              </button>
+            </div>
+          )}
+        </form>
+
+        {/* 7-day quiet challenge */}
+        <div className="mt-10 text-center">
+          <h3 className="text-sm font-extrabold text-[#1D1636]">
+            7-day quiet challenge
+          </h3>
+          <p className="mt-1 text-xs text-stone-600">
+            {completedCount === 7
+              ? DAILY_PROMPTS[6]
+              : `Day ${nextAvailableDay ?? completedCount}: ${
+                  DAILY_PROMPTS[(nextAvailableDay ?? completedCount) - 1]
+                }`}
           </p>
-        )}
-        {copied && (
-          <p className="text-sm font-semibold text-[#B9201D]" role="status">
-            Copied #ISupportHornFreeKokrajhar to clipboard!
+          <div className="mt-3 flex items-center justify-center gap-2.5">
+            {[1, 2, 3, 4, 5, 6, 7].map((day) => {
+              const active = day <= completedCount;
+              const isTodayTarget = day === nextAvailableDay;
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  disabled={!isTodayTarget}
+                  onClick={() => handleCheckInDay(day)}
+                  aria-pressed={active}
+                  aria-label={`Day ${day}${active ? " completed" : isTodayTarget ? " available today" : " locked"}`}
+                  className={`w-9 h-9 rounded-full border-2 text-xs font-bold transition-all ${
+                    active
+                      ? "bg-[#0F5132] border-[#0F5132] text-white cursor-default"
+                      : isTodayTarget
+                        ? "bg-white border-[#0F5132] text-[#0F5132] ring-2 ring-[#0F5132]/30 hover:bg-[#0F5132]/10 cursor-pointer"
+                        : "bg-stone-100 border-stone-300 text-stone-400 cursor-not-allowed"
+                  }`}
+                >
+                  {active ? "✓" : day}
+                </button>
+              );
+            })}
+          </div>
+          <p aria-live="polite" className="mt-2.5 text-xs font-semibold text-[#1D1636]">
+            {completedCount === 7
+              ? "7 of 7 quiet days complete! You're a Quiet Driver."
+              : checkedInToday
+                ? `${completedCount} of 7 quiet days. Come back tomorrow for Day ${completedCount + 1}.`
+                : `${completedCount} of 7 quiet days. Tap Day ${nextAvailableDay} to check in today.`}
           </p>
-        )}
+
+          {completedCount > 0 && (
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={handleShareStreak}
+                className="rounded-full bg-[#0F5132] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#0c4128] transition-colors cursor-pointer"
+              >
+                {sharedStreak ? "Copied streak!" : "Share my streak"}
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadStreakCard}
+                className="rounded-full border border-[#0F5132] bg-white px-4 py-1.5 text-xs font-bold text-[#0F5132] hover:bg-[#0F5132]/10 transition-colors cursor-pointer"
+              >
+                Download Story Card (PNG)
+              </button>
+              <button
+                type="button"
+                onClick={resetChallenge}
+                className="px-2 py-1.5 text-xs text-stone-500 underline hover:text-stone-700 cursor-pointer"
+              >
+                Reset
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Counter */}
+        <div className="mt-10 text-center">
+          <span className="inline-block rounded-full bg-[#0F5132] px-6 py-2 text-sm sm:text-base font-bold text-white shadow-sm">
+            #ISupportHornFreeKokrajhar
+          </span>
+          <div className="mt-3 text-5xl sm:text-6xl font-extrabold tracking-tight text-[#C81D25]">
+            {supporterCount}
+          </div>
+          <p className="mt-1.5 text-xs sm:text-sm text-stone-600">
+            Launching January 2027. Be among the first to support.
+          </p>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
