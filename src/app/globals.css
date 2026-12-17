@@ -11,6 +11,17 @@
 }
 
 @theme {
+  --animate-carousel-progress: carousel-progress 3.5s linear forwards;
+
+  @keyframes carousel-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
   --animate-countdown-tick: countdown-tick 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 
   @keyframes countdown-tick {
@@ -61,4 +72,36 @@ body {
 
 .animate-siphung {
   animation: siphung-pulse 4.5s ease-in-out infinite;
+}
+
+/* Leaflet: our SVG pins need no default white box */
+.leaflet-div-icon.khf-pin {
+  background: transparent;
+  border: 0;
+}
+
+.leaflet-container {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.kbd {
+  display: inline-block;
+  min-width: 1.25rem;
+  padding: 0 0.3rem;
+  border: 1px solid #d6d3d1;
+  border-bottom-width: 2px;
+  border-radius: 0.3rem;
+  background: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.1rem;
+  text-align: center;
+  color: #1D1636;
 }

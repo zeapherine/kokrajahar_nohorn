@@ -1,12 +1,15 @@
 "use client";
 
+import Link from "next/link";
+
 import React, { startTransition, useEffect, useState } from "react";
 
 const PLEDGE_STORAGE_KEY = "horn_free_pledge_v2";
 const BASE_SUPPORTER_COUNT = 0;
 const PLEDGE_API_URL = "/api/pledges";
 
-export function SupportActions() {
+// `voices` is rendered on the server and slotted in beside the ways to take part.
+export function SupportActions({ voices }: { voices: React.ReactNode }) {
   const [name, setName] = useState("");
   const [driveFor, setDriveFor] = useState("");
   const [agreed, setAgreed] = useState(false);
@@ -143,24 +146,29 @@ export function SupportActions() {
   };
 
   return (
-    <section id="join" className="py-14 px-4 sm:px-6 bg-[#FFFDF7]">
-      <div className="max-w-4xl mx-auto">
-        <div className="text-center">
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1D1636]">
-            Show your support
+    <section aria-labelledby="participation-heading">
+      <div className="bg-[#FFFDF7] px-4 py-10 sm:px-6">
+        <div className="mx-auto max-w-5xl">
+          <h2
+            id="participation-heading"
+            className="text-center text-xl font-extrabold uppercase tracking-tight text-[#1D1636] sm:text-2xl"
+          >
+            Citizen participation &amp; testimonials
           </h2>
-          <p className="mt-2 font-serif italic text-sm sm:text-base text-stone-600">
+          <p className="mt-2 text-center font-serif italic text-sm text-stone-600 sm:text-base">
             Take the pledge, wear the sticker, volunteer, or share the movement.
           </p>
-        </div>
 
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <div className="flex min-w-0 flex-col">
+              <h3 className="mb-3 text-base font-extrabold text-[#1D1636]">How you can take part</h3>
         {/* 4 Support Cards */}
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid flex-1 grid-cols-2 gap-3">
           <a
             href="#pledge-form"
-            className="rounded-xl bg-white border border-stone-200 border-b-4 border-b-[#0F5132] p-5 text-center shadow-sm hover:shadow-md transition-shadow"
+            className="rounded-xl bg-white border border-stone-200 border-l-4 border-l-[#0F5132] p-4 text-left shadow-sm hover:shadow-md transition-shadow"
           >
-            <div className="text-2xl mb-2">📝</div>
+            <div className="text-xl mb-1.5">📝</div>
             <h3 className="text-xs font-extrabold tracking-wider text-[#0F5132] uppercase">
               TAKE THE PLEDGE
             </h3>
@@ -169,8 +177,8 @@ export function SupportActions() {
             </p>
           </a>
 
-          <div className="rounded-xl bg-white border border-stone-200 border-b-4 border-b-[#C81D25] p-5 text-center shadow-sm">
-            <div className="text-2xl mb-2">🔰</div>
+          <div className="rounded-xl bg-white border border-stone-200 border-l-4 border-l-[#C81D25] p-4 text-left shadow-sm">
+            <div className="text-xl mb-1.5">🔰</div>
             <h3 className="text-xs font-extrabold tracking-wider text-[#0F5132] uppercase">
               WEAR THE STICKER
             </h3>
@@ -179,38 +187,86 @@ export function SupportActions() {
             </p>
           </div>
 
-          <div className="rounded-xl bg-white border border-stone-200 border-b-4 border-b-[#F5B700] p-5 text-center shadow-sm">
-            <div className="text-2xl mb-2">🙋</div>
+          <Link
+            href="/volunteer"
+            className="rounded-xl bg-white border border-stone-200 border-l-4 border-l-[#F5B700] p-4 text-left shadow-sm hover:shadow-md transition-shadow"
+          >
+            <div className="text-xl mb-1.5">🙋</div>
             <h3 className="text-xs font-extrabold tracking-wider text-[#0F5132] uppercase">
               VOLUNTEER
             </h3>
             <p className="mt-1.5 text-xs text-stone-600 leading-relaxed">
-              Join the youth network at your school or college.
+              Join the crew in your ward. <span className="font-semibold text-[#C81D25]">Register →</span>
             </p>
-          </div>
+          </Link>
 
           <button
             type="button"
             onClick={handleCopyTag}
-            className="rounded-xl bg-white border border-stone-200 border-b-4 border-b-[#0F5132] p-5 text-center shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+            className="rounded-xl bg-white border border-stone-200 border-l-4 border-l-[#0F5132] p-4 text-left shadow-sm hover:shadow-md transition-shadow cursor-pointer"
           >
-            <div className="text-2xl mb-2">#️⃣</div>
+            <div className="text-xl mb-1.5">#️⃣</div>
             <h3 className="text-xs font-extrabold tracking-wider text-[#0F5132] uppercase">
               SHARE THE TAG
             </h3>
-            <p className="mt-1.5 text-xs text-stone-600 leading-relaxed">
+            <p className="mt-1.5 text-xs text-stone-600 leading-relaxed [overflow-wrap:anywhere]">
               {copiedTag
                 ? "Copied #ISupportHornFreeKokrajhar!"
                 : "Post with #ISupportHornFreeKokrajhar."}
             </p>
           </button>
         </div>
+            </div>
+            <div className="min-w-0">
+              <h3 className="mb-3 text-base font-extrabold text-[#1D1636]">Voices of the citizens</h3>
+              {voices}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Counter + pledge. Every "/#join" link lands here, on the form. */}
+      <div id="join" className="scroll-mt-16 border-t border-stone-200 bg-white px-4 py-10 sm:px-6">
+        <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-2 md:items-center">
+          <div className="text-center md:text-left">
+            <p className="text-6xl font-extrabold tracking-tight text-[#0F5132] sm:text-7xl">{supporterCount}</p>
+            <p className="mt-1 text-base font-extrabold uppercase text-[#1D1636] sm:text-lg">
+              Supporters and counting
+            </p>
+            <p className="mt-1 text-sm text-stone-600">Launching January 2027. Be among the first to support.</p>
+            <p className="mt-1 mb-4 break-all text-sm font-bold text-[#C81D25]">#ISupportHornFreeKokrajhar</p>
+          {/* Socials */}
+          <div className="flex items-center justify-center gap-3 md:justify-start">
+            <a
+              href="https://www.facebook.com/hornFreeKokrajhar/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Follow Horn-Free Kokrajhar on Facebook"
+              className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-[#1D1636] shadow-sm hover:border-[#0F5132] hover:text-[#0F5132] transition-colors"
+            >
+              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
+              </svg>
+              Facebook
+            </a>
+            <a
+              href="#"
+              aria-label="Follow Horn-Free Kokrajhar on Instagram"
+              className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-[#1D1636] shadow-sm hover:border-[#0F5132] hover:text-[#0F5132] transition-colors"
+            >
+              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2zm0 1.5A4.25 4.25 0 0 0 3.5 7.75v8.5A4.25 4.25 0 0 0 7.75 20.5h8.5a4.25 4.25 0 0 0 4.25-4.25v-8.5A4.25 4.25 0 0 0 16.25 3.5h-8.5zm4.25 3.25a5.25 5.25 0 1 1 0 10.5 5.25 5.25 0 0 1 0-10.5zm0 1.5a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5zm5.5-2.1a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z" />
+              </svg>
+              Instagram
+            </a>
+          </div>
+          </div>
 
         {/* Pledge Form */}
         <form
           id="pledge-form"
           onSubmit={handlePledge}
-          className="mt-10 max-w-xl mx-auto space-y-4"
+          className="space-y-4 rounded-xl border border-stone-200 p-5 shadow-sm scroll-mt-20 bg-white"
         >
           <div>
             <label
@@ -282,7 +338,7 @@ export function SupportActions() {
           <button
             type="submit"
             disabled={pledgedNumber !== null || isSubmitting}
-            className={`w-full rounded-full py-3 text-sm font-bold text-white shadow-sm transition-colors ${
+            className={`w-full rounded-md py-3 text-sm font-bold text-white shadow-sm transition-colors ${
               pledgedNumber !== null
                 ? "bg-[#0F5132] cursor-default"
                 : isSubmitting
@@ -315,44 +371,6 @@ export function SupportActions() {
             </div>
           )}
         </form>
-
-        {/* Counter */}
-        <div className="mt-10 text-center">
-          <span className="inline-block rounded-full bg-[#0F5132] px-6 py-2 text-sm sm:text-base font-bold text-white shadow-sm">
-            #ISupportHornFreeKokrajhar
-          </span>
-          <div className="mt-3 text-5xl sm:text-6xl font-extrabold tracking-tight text-[#C81D25]">
-            {supporterCount}
-          </div>
-          <p className="mt-1.5 text-xs sm:text-sm text-stone-600">
-            Launching January 2027. Be among the first to support.
-          </p>
-
-          {/* Socials */}
-          <div className="mt-6 flex items-center justify-center gap-3">
-            <a
-              href="https://www.facebook.com/hornFreeKokrajhar/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Follow Horn-Free Kokrajhar on Facebook"
-              className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-[#1D1636] shadow-sm hover:border-[#0F5132] hover:text-[#0F5132] transition-colors"
-            >
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
-              </svg>
-              Facebook
-            </a>
-            <a
-              href="#"
-              aria-label="Follow Horn-Free Kokrajhar on Instagram"
-              className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-[#1D1636] shadow-sm hover:border-[#0F5132] hover:text-[#0F5132] transition-colors"
-            >
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2zm0 1.5A4.25 4.25 0 0 0 3.5 7.75v8.5A4.25 4.25 0 0 0 7.75 20.5h8.5a4.25 4.25 0 0 0 4.25-4.25v-8.5A4.25 4.25 0 0 0 16.25 3.5h-8.5zm4.25 3.25a5.25 5.25 0 1 1 0 10.5 5.25 5.25 0 0 1 0-10.5zm0 1.5a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5zm5.5-2.1a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z" />
-              </svg>
-              Instagram
-            </a>
-          </div>
         </div>
       </div>
     </section>

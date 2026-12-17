@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.neon
+
+# local credentials and test artifacts — never commit
+credentials*.txt
+/.playwright-mcp/
+!.env.example

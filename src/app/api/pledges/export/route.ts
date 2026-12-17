@@ -3,6 +3,7 @@ import { timingSafeEqual } from "node:crypto";
 import { asc } from "drizzle-orm";
 
 import { getDb, schema } from "@/db";
+import { getCurrentOfficial } from "@/lib/auth/session";
 
 function isAuthorized(request: Request) {
   const expected = process.env.PLEDGE_EXPORT_TOKEN;
@@ -27,7 +28,8 @@ function csvCell(value: string | number) {
 }
 
 export async function GET(request: Request) {
-  if (!isAuthorized(request)) {
+  // Either the export token (for scripts) or a signed-in portal official.
+  if (!isAuthorized(request) && !(await getCurrentOfficial())) {
     return new Response("Unauthorized", { status: 401 });
   }
 
