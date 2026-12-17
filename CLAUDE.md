@@ -48,7 +48,7 @@ There is no test suite yet. **A change is done when `npm run lint` and `npm run 
 
 - `DATABASE_URL`: Neon Postgres connection string (set by the Vercel Neon integration; `vercel env pull .env.local` locally).
 - `PLEDGE_EXPORT_TOKEN`: secret for the CSV export route (signed-in officials can also download it from the portal).
-- `BLOB_READ_WRITE_TOKEN`: private Vercel Blob store for request photos. Without it, photo uploads are refused with a clear message; everything else works.
+- `BLOB_STORE_ID` (with Vercel's OIDC token) or `BLOB_READ_WRITE_TOKEN`: private Vercel Blob store for request photos. Without either, photo uploads are refused with a clear message; everything else works.
 - Local development: Homebrew Postgres database `no_horn_dev`, set in `.env.development.local` (`DATABASE_URL=postgres://<user>@localhost:5432/no_horn_dev`). drizzle-kit and `portal:add-official` don't load that file, so pass it inline: `DATABASE_URL=postgres://$USER@localhost:5432/no_horn_dev npm run db:migrate`.
 - `NEXT_PUBLIC_SITE_URL`: canonical URL; falls back to https://kokrajharhornfree.org.
 - Values live in `.env.local` (gitignored). Don't read it or print its values.

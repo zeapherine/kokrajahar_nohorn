@@ -129,8 +129,8 @@ export async function POST(request: Request) {
     const bytes = new Uint8Array(await photo.arrayBuffer());
     const type = detectImageType(bytes);
     if (!type) return fail("Please attach a JPEG, PNG or WebP photo");
-    if (!process.env.BLOB_READ_WRITE_TOKEN) {
-      console.error("BLOB_READ_WRITE_TOKEN is not set; cannot store photo");
+    if (!process.env.BLOB_STORE_ID && !process.env.BLOB_READ_WRITE_TOKEN) {
+      console.error("No Blob store connected (BLOB_STORE_ID / BLOB_READ_WRITE_TOKEN); cannot store photo");
       return fail("Photo upload isn't available right now. Remove the photo and send again.", 503);
     }
     try {
