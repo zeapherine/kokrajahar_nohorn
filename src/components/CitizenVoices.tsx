@@ -14,7 +14,7 @@ const SAMPLE_VOICES: Voice[] = [
   { id: -2, name: "A college student", area: "", message: "A quieter road to class would make mornings calmer and crossing safer." },
   { id: -3, name: "A senior citizen", area: "", message: "I look forward to evening walks without being startled at every corner." },
   { id: -4, name: "An auto driver", area: "", message: "Patience costs nothing. If we all give way, we hardly need the horn." },
-].map((v, i) => ({ ...v, sample: { portrait: `/images/voices/voice-${i + 1}.svg` } }));
+].map((v, i) => ({ ...v, sample: { portrait: `/images/voices/voice-${i + 1}.jpg` } }));
 
 // The newest messages officials have published to the community wall.
 export async function CitizenVoices() {
