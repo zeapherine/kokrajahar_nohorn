@@ -2,9 +2,9 @@
 
 import React, { startTransition, useEffect, useState } from "react";
 
-const PLEDGE_STORAGE_KEY = "horn_free_pledge_v1";
+const PLEDGE_STORAGE_KEY = "horn_free_pledge_v2";
 const BASE_SUPPORTER_COUNT = 0;
-const PLEDGE_SCRIPT_URL = process.env.NEXT_PUBLIC_PLEDGE_SCRIPT_URL ?? "";
+const PLEDGE_API_URL = "/api/pledges";
 
 export function SupportActions() {
   const [name, setName] = useState("");
@@ -42,22 +42,22 @@ export function SupportActions() {
       // Ignore storage errors in restricted environments
     }
 
-    if (PLEDGE_SCRIPT_URL) {
-      fetch(PLEDGE_SCRIPT_URL)
-        .then((res) => res.json())
-        .then((data: { count?: number }) => {
-          if (typeof data.count === "number" && data.count >= BASE_SUPPORTER_COUNT) {
-            setSupporterCount(data.count);
-          }
-        })
-        .catch(() => {
-          // Keep local/base count if offline or script unavailable
-        });
-    }
+    fetch(PLEDGE_API_URL)
+      .then((res) => res.json())
+      .then((data: { count?: number }) => {
+        if (typeof data.count === "number" && data.count >= BASE_SUPPORTER_COUNT) {
+          // Never show fewer supporters than this visitor's own pledge number.
+          setSupporterCount((current) => Math.max(current, data.count as number));
+        }
+      })
+      .catch(() => {
+        // Keep local/base count if offline or the API is unavailable
+      });
   }, []);
 
-  const handlePledge = async (e: React.FormEvent) => {
+  const handlePledge = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const honeypot = String(new FormData(e.currentTarget).get("website") ?? "");
     if (pledgedNumber !== null || isSubmitting) return;
 
     const trimmedName = name.trim();
@@ -74,28 +74,20 @@ export function SupportActions() {
     setIsSubmitting(true);
 
     try {
-      let nextCount = supporterCount + 1;
-
-      if (PLEDGE_SCRIPT_URL) {
-        const res = await fetch(PLEDGE_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            name: trimmedName,
-            driveFor: driveFor.trim(),
-          }),
-        });
-        if (!res.ok) {
-          throw new Error("Failed to save pledge");
-        }
-        const data = (await res.json()) as { count?: number; error?: string };
-        if (data.error) {
-          throw new Error(data.error);
-        }
-        if (typeof data.count === "number") {
-          nextCount = data.count;
-        }
+      const res = await fetch(PLEDGE_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: trimmedName,
+          driveFor: driveFor.trim(),
+          website: honeypot,
+        }),
+      });
+      const data = (await res.json()) as { count?: number; error?: string };
+      if (!res.ok || data.error || typeof data.count !== "number") {
+        throw new Error(data.error ?? "Failed to save pledge");
       }
+      const nextCount = data.count;
 
       setSupporterCount(nextCount);
       setPledgedNumber(nextCount);
@@ -231,6 +223,8 @@ export function SupportActions() {
               id="pledge-name"
               type="text"
               required
+              maxLength={80}
+              autoComplete="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="w-full rounded-lg border border-stone-300 bg-[#FAF8F0] px-3.5 py-2.5 text-sm text-[#1D1636] focus:border-[#0F5132] focus:outline-none"
@@ -247,12 +241,23 @@ export function SupportActions() {
             <input
               id="pledge-for"
               type="text"
+              maxLength={120}
               value={driveFor}
               onChange={(e) => setDriveFor(e.target.value)}
               placeholder="a name that matters to you"
               className="w-full rounded-lg border border-stone-300 bg-[#FAF8F0] px-3.5 py-2.5 text-sm text-[#1D1636] placeholder:text-stone-400 focus:border-[#0F5132] focus:outline-none"
             />
           </div>
+
+          {/* Honeypot: hidden from people; bots that fill it are ignored by the API. */}
+          <input
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="hidden"
+          />
 
           <label className="flex items-start gap-2.5 text-xs text-stone-700 cursor-pointer">
             <input
