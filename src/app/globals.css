@@ -10,6 +10,21 @@
   --font-serif: var(--font-serif), ui-serif, Georgia, serif;
 }
 
+@theme {
+  --animate-countdown-tick: countdown-tick 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes countdown-tick {
+    0% {
+      opacity: 0.2;
+      transform: translateY(-6px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
 body {
   background-color: #FFFDF7;
   color: #1D1636;

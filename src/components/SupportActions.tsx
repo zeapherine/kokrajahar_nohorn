@@ -1,31 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { startTransition, useEffect, useState } from "react";
 
 const PLEDGE_STORAGE_KEY = "horn_free_pledge_v1";
-const CHALLENGE_STORAGE_KEY = "horn_free_quiet_log_v1";
 const BASE_SUPPORTER_COUNT = 0;
 const PLEDGE_SCRIPT_URL = process.env.NEXT_PUBLIC_PLEDGE_SCRIPT_URL ?? "";
-
-type QuietEntry = { day: number; date: string };
-
-const DAILY_PROMPTS = [
-  "Let pedestrians cross without honking.",
-  "Wait 3 extra seconds before touching the horn.",
-  "Give way to cyclists and e-rickshaws with patience.",
-  "Keep school and hospital zones completely quiet.",
-  "Use your brakes and eyes, not your horn.",
-  "Stay calm in traffic—your patience sets the tone.",
-  "Celebrate 7 quiet days and inspire another driver.",
-];
-
-function getTodayKey(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
 
 export function SupportActions() {
   const [name, setName] = useState("");
@@ -33,16 +12,12 @@ export function SupportActions() {
   const [agreed, setAgreed] = useState(false);
   const [pledgedNumber, setPledgedNumber] = useState<number | null>(null);
   const [supporterCount, setSupporterCount] = useState(BASE_SUPPORTER_COUNT);
-  const [quietLog, setQuietLog] = useState<QuietEntry[]>([]);
-  const [todayKey, setTodayKey] = useState("");
   const [copiedTag, setCopiedTag] = useState(false);
   const [sharedPledge, setSharedPledge] = useState(false);
-  const [sharedStreak, setSharedStreak] = useState(false);
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    setTodayKey(getTodayKey());
     try {
       const savedPledge = localStorage.getItem(PLEDGE_STORAGE_KEY);
       if (savedPledge) {
@@ -52,29 +27,15 @@ export function SupportActions() {
           pledgedNumber?: number;
         };
         if (parsed.name && parsed.pledgedNumber) {
-          setName(parsed.name);
-          setDriveFor(parsed.driveFor ?? "");
-          setAgreed(true);
-          setPledgedNumber(parsed.pledgedNumber);
-          setSupporterCount(parsed.pledgedNumber);
-        }
-      }
-
-      const savedLog = localStorage.getItem(CHALLENGE_STORAGE_KEY);
-      if (savedLog) {
-        const parsedLog = JSON.parse(savedLog);
-        if (Array.isArray(parsedLog)) {
-          setQuietLog(
-            parsedLog.filter(
-              (entry): entry is QuietEntry =>
-                typeof entry === "object" &&
-                entry !== null &&
-                typeof entry.day === "number" &&
-                typeof entry.date === "string" &&
-                entry.day >= 1 &&
-                entry.day <= 7
-            )
-          );
+          const { name: savedName, driveFor: savedFor, pledgedNumber: savedNo } = parsed;
+          // Restore after mount (localStorage is browser-only); transition keeps it non-blocking.
+          startTransition(() => {
+            setName(savedName);
+            setDriveFor(savedFor ?? "");
+            setAgreed(true);
+            setPledgedNumber(savedNo);
+            setSupporterCount(savedNo);
+          });
         }
       }
     } catch {
@@ -155,199 +116,6 @@ export function SupportActions() {
       setFormError("Could not save your pledge right now. Please try again.");
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  const completedCount = quietLog.length;
-  const checkedInToday =
-    todayKey !== "" && quietLog.some((entry) => entry.date === todayKey);
-  const nextAvailableDay =
-    todayKey !== "" && completedCount < 7 && !checkedInToday
-      ? completedCount + 1
-      : null;
-
-  const handleCheckInDay = (day: number) => {
-    if (day !== nextAvailableDay) return;
-    const nextLog = [...quietLog, { day, date: todayKey }];
-    setQuietLog(nextLog);
-    try {
-      localStorage.setItem(CHALLENGE_STORAGE_KEY, JSON.stringify(nextLog));
-    } catch {
-      // Ignore storage errors
-    }
-  };
-
-  const resetChallenge = () => {
-    setQuietLog([]);
-    try {
-      localStorage.removeItem(CHALLENGE_STORAGE_KEY);
-    } catch {
-      // Ignore storage errors
-    }
-  };
-
-  const canvasToPngFile = (
-    canvas: HTMLCanvasElement,
-    filename: string
-  ): Promise<File | null> =>
-    new Promise((resolve) => {
-      canvas.toBlob((blob) => {
-        if (!blob) {
-          resolve(null);
-          return;
-        }
-        resolve(new File([blob], filename, { type: "image/png" }));
-      }, "image/png");
-    });
-
-  const shareImageFile = async (
-    file: File,
-    title: string,
-    text: string
-  ): Promise<"shared" | "cancelled" | "unsupported"> => {
-    if (
-      typeof navigator === "undefined" ||
-      typeof navigator.share !== "function" ||
-      typeof navigator.canShare !== "function" ||
-      !navigator.canShare({ files: [file] })
-    ) {
-      return "unsupported";
-    }
-    try {
-      await navigator.share({ files: [file], title, text });
-      return "shared";
-    } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") {
-        return "cancelled";
-      }
-      return "unsupported";
-    }
-  };
-
-  const renderStreakCardCanvas = (): HTMLCanvasElement | null => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 1080;
-    canvas.height = 1350;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return null;
-
-    // Background
-    ctx.fillStyle = "#FFFDF7";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Top accent stripe
-    ctx.fillStyle = "#0F5132";
-    ctx.fillRect(0, 0, 360, 20);
-    ctx.fillStyle = "#C81D25";
-    ctx.fillRect(360, 0, 360, 20);
-    ctx.fillStyle = "#F5B700";
-    ctx.fillRect(720, 0, 360, 20);
-
-    // Hashtag pill
-    ctx.fillStyle = "#0F5132";
-    ctx.beginPath();
-    ctx.roundRect(240, 140, 600, 72, 36);
-    ctx.fill();
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = "bold 30px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("#ISupportHornFreeKokrajhar", 540, 187);
-
-    // Main title
-    ctx.fillStyle = "#1D1636";
-    ctx.font = "bold 64px sans-serif";
-    ctx.fillText("7-Day Quiet Challenge", 540, 340);
-
-    // Progress number
-    ctx.fillStyle = "#C81D25";
-    ctx.font = "bold 140px sans-serif";
-    ctx.fillText(`${completedCount} / 7`, 540, 520);
-
-    ctx.fillStyle = "#1D1636";
-    ctx.font = "600 38px sans-serif";
-    ctx.fillText(
-      completedCount === 7 ? "Quiet Days Complete!" : "Quiet Days Completed",
-      540,
-      590
-    );
-
-    // 7 day circles
-    const startX = 180;
-    const gap = 120;
-    for (let i = 1; i <= 7; i++) {
-      const cx = startX + (i - 1) * gap;
-      const cy = 740;
-      const done = i <= completedCount;
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, 42, 0, Math.PI * 2);
-      ctx.fillStyle = done ? "#0F5132" : "#FFFFFF";
-      ctx.fill();
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = "#0F5132";
-      ctx.stroke();
-
-      ctx.fillStyle = done ? "#FFFFFF" : "#0F5132";
-      ctx.font = "bold 34px sans-serif";
-      ctx.fillText(done ? "✓" : String(i), cx, cy + 12);
-    }
-
-    // Quiet Driver badge if pledged
-    if (pledgedNumber) {
-      ctx.fillStyle = "#0F5132";
-      ctx.font = "bold 40px sans-serif";
-      ctx.fillText(`Quiet Driver #${pledgedNumber}`, 540, 910);
-    }
-
-    // Footer
-    ctx.fillStyle = "#57534E";
-    ctx.font = "italic 32px serif";
-    ctx.fillText("I honk only to prevent danger.", 540, 1140);
-    ctx.font = "bold 28px sans-serif";
-    ctx.fillStyle = "#0F5132";
-    ctx.fillText("Horn-Free Kokrajhar", 540, 1210);
-
-    return canvas;
-  };
-
-  const handleShareStreak = async () => {
-    if (completedCount === 0) return;
-    const driverPart = pledgedNumber ? ` (Quiet Driver #${pledgedNumber})` : "";
-    const text =
-      completedCount === 7
-        ? `I completed all 7 quiet days${driverPart}! Honk only to prevent danger. #ISupportHornFreeKokrajhar`
-        : `I'm on Day ${completedCount} of 7 in the Quiet Challenge${driverPart}! #ISupportHornFreeKokrajhar`;
-
-    const canvas = renderStreakCardCanvas();
-    if (canvas) {
-      const file = await canvasToPngFile(
-        canvas,
-        `horn-free-day-${completedCount}.png`
-      );
-      if (file) {
-        const result = await shareImageFile(
-          file,
-          "7-Day Quiet Challenge",
-          text
-        );
-        if (result !== "unsupported") return;
-      }
-    }
-
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: "7-Day Quiet Challenge",
-          text,
-          url: window.location.href,
-        });
-      } else {
-        await navigator.clipboard.writeText(`${text} ${window.location.href}`);
-        setSharedStreak(true);
-        setTimeout(() => setSharedStreak(false), 2000);
-      }
-    } catch {
-      // Ignore share cancellation or clipboard errors
     }
   };
 
@@ -542,73 +310,6 @@ export function SupportActions() {
             </div>
           )}
         </form>
-
-        {/* 7-day quiet challenge */}
-        <div className="mt-10 text-center">
-          <h3 className="text-sm font-extrabold text-[#1D1636]">
-            7-day quiet challenge
-          </h3>
-          <p className="mt-1 text-xs text-stone-600">
-            {completedCount === 7
-              ? DAILY_PROMPTS[6]
-              : `Day ${nextAvailableDay ?? completedCount}: ${
-                  DAILY_PROMPTS[(nextAvailableDay ?? completedCount) - 1]
-                }`}
-          </p>
-          <div className="mt-3 flex items-center justify-center gap-2.5">
-            {[1, 2, 3, 4, 5, 6, 7].map((day) => {
-              const active = day <= completedCount;
-              const isTodayTarget = day === nextAvailableDay;
-              return (
-                <button
-                  key={day}
-                  type="button"
-                  disabled={!isTodayTarget}
-                  onClick={() => handleCheckInDay(day)}
-                  aria-pressed={active}
-                  aria-label={`Day ${day}${active ? " completed" : isTodayTarget ? " available today" : " locked"}`}
-                  className={`w-9 h-9 rounded-full border-2 text-xs font-bold transition-all ${
-                    active
-                      ? "bg-[#0F5132] border-[#0F5132] text-white cursor-default"
-                      : isTodayTarget
-                        ? "bg-white border-[#0F5132] text-[#0F5132] ring-2 ring-[#0F5132]/30 hover:bg-[#0F5132]/10 cursor-pointer"
-                        : "bg-stone-100 border-stone-300 text-stone-400 cursor-not-allowed"
-                  }`}
-                >
-                  {active ? "✓" : day}
-                </button>
-              );
-            })}
-          </div>
-          <p aria-live="polite" className="mt-2.5 text-xs font-semibold text-[#1D1636]">
-            {completedCount === 7
-              ? "7 of 7 quiet days complete! You're a Quiet Driver."
-              : checkedInToday
-                ? `${completedCount} of 7 quiet days. Come back tomorrow for Day ${completedCount + 1}.`
-                : `${completedCount} of 7 quiet days. Tap Day ${nextAvailableDay} to check in today.`}
-          </p>
-
-          {completedCount > 0 && (
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-              <button
-                type="button"
-                onClick={handleShareStreak}
-                className="rounded-full bg-[#0F5132] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#0c4128] transition-colors cursor-pointer"
-              >
-                {sharedStreak ? "Copied streak!" : "Share my streak"}
-              </button>
-              {completedCount === 7 && (
-                <button
-                  type="button"
-                  onClick={resetChallenge}
-                  className="px-2 py-1.5 text-xs text-stone-500 underline hover:text-stone-700 cursor-pointer"
-                >
-                  Reset
-                </button>
-              )}
-            </div>
-          )}
-        </div>
 
         {/* Counter */}
         <div className="mt-10 text-center">

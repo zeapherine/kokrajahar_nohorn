@@ -2,7 +2,7 @@ import React from "react";
 import Image from "next/image";
 import { Navbar } from "@/components/Navbar";
 import { SupportActions } from "@/components/SupportActions";
-import { QuietGames } from "@/components/QuietGames";
+import { LaunchCountdown } from "@/components/LaunchCountdown";
 
 const DIAMOND_STRIP_BG = `url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='16' height='16' fill='%231D1636'/%3E%3Cpolygon points='8,1 14,8 8,15 2,8' fill='%23C81D25'/%3E%3Cpolygon points='8,4 11,8 8,12 5,8' fill='%23F5B700'/%3E%3C/svg%3E")`;
 
@@ -41,7 +41,7 @@ export default function Home() {
             />
             <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 pt-10 pb-12">
               <span className="inline-block rounded-full bg-[#F5B700] px-4 py-1 text-xs font-bold text-[#1D1636] shadow-sm">
-                Starts January 2027 · 16 days to go
+                Launching 1 January 2027
               </span>
 
               <h1 className="mt-5 text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.08]">
@@ -53,7 +53,11 @@ export default function Home() {
                 A civic movement to make Kokrajhar a silent, welcoming tourist zone.
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-8 max-w-2xl">
+                <LaunchCountdown />
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a
                   href="#join"
                   className="inline-flex items-center justify-center rounded-full bg-[#C81D25] px-6 py-2.5 text-sm font-bold text-white shadow-md hover:bg-[#a6171e] transition-colors"
@@ -61,10 +65,10 @@ export default function Home() {
                   Take the pledge
                 </a>
                 <a
-                  href="#play"
+                  href="#messages"
                   className="inline-flex items-center justify-center rounded-full border border-white/60 bg-[#0F5132]/70 px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#0F5132] transition-colors"
                 >
-                  Play the quiet games
+                  Hear from our leaders
                 </a>
               </div>
 
@@ -274,18 +278,13 @@ export default function Home() {
           </section>
 
           {/* ---------------------------------------------------------------- */}
-          {/* 5. SHOW YOUR SUPPORT + PLEDGE + CHALLENGE + COUNTER              */}
+          {/* 5. SHOW YOUR SUPPORT + PLEDGE + COUNTER                          */}
           {/* ---------------------------------------------------------------- */}
           <SupportActions />
-
-          {/* ---------------------------------------------------------------- */}
-          {/* 6. PLAY THE QUIET GAMES                                          */}
-          {/* ---------------------------------------------------------------- */}
-          <QuietGames />
         </main>
 
         {/* ------------------------------------------------------------------ */}
-        {/* 7. FOOTER                                                          */}
+        {/* 6. FOOTER                                                          */}
         {/* ------------------------------------------------------------------ */}
         <footer className="bg-[#0F5132] text-white">
           <div
