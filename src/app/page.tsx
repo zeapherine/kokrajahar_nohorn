@@ -98,9 +98,13 @@ export default function Home() {
 
               <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
                 <article className="flex flex-col gap-3 sm:flex-row sm:gap-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-[#C81D25] bg-[#FFFDF7] text-lg font-extrabold text-[#0F5132]">
-                    HM
-                  </div>
+                  <Image
+                    src="/images/hagrama-mohilary.webp"
+                    alt="Sjt. Hagrama Mohilary, Chief of BTC"
+                    width={112}
+                    height={112}
+                    className="h-14 w-14 shrink-0 rounded-full border-2 border-[#C81D25] bg-[#FFFDF7] object-cover object-top"
+                  />
                   <div>
                     <span aria-hidden="true" className="block h-5 font-serif text-4xl font-bold leading-none text-[#F5B700]">“</span>
                     <blockquote className="text-xs leading-relaxed text-stone-700 sm:text-[13px]">
@@ -119,9 +123,13 @@ export default function Home() {
                   </div>
                 </article>
                 <article className="flex flex-col gap-3 sm:flex-row sm:gap-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-[#C81D25] bg-[#FFFDF7] text-lg font-extrabold text-[#0F5132]">
-                    PC
-                  </div>
+                  <Image
+                    src="/images/pankaj-chakravarty.jpeg"
+                    alt="Sjt. Pankaj Chakravarty, ACS, District Commissioner, Kokrajhar"
+                    width={112}
+                    height={112}
+                    className="h-14 w-14 shrink-0 rounded-full border-2 border-[#C81D25] bg-[#FFFDF7] object-cover object-[50%_70%]"
+                  />
                   <div>
                     <span aria-hidden="true" className="block h-5 font-serif text-4xl font-bold leading-none text-[#F5B700]">“</span>
                     <blockquote className="text-xs leading-relaxed text-stone-700 sm:text-[13px]">

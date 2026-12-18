@@ -10,11 +10,11 @@ export type Voice = {
   message: string;
   name: string;
   area: string;
-  // Made-up placeholder, drawn portrait and "Sample" tag included.
-  sample?: { portrait: string };
+  // Photo of the person quoted. Without one, a street picture is used.
+  portrait?: string;
 };
 
-// Real messages get street pictures, never portraits that could read as the person quoted.
+// Voices without a portrait get a street picture.
 const PHOTOS = [
   "/images/vision/civil-hospital-road-crossing.jpg",
   "/images/vision/green-zone-cycle-lane.jpg",
@@ -62,18 +62,12 @@ export function VoicesCarousel({ voices }: { voices: Voice[] }) {
                 <figure className={CARD}>
                   <div className="relative h-32">
                     <Image
-                      src={voice.sample?.portrait ?? PHOTOS[i % PHOTOS.length]}
+                      src={voice.portrait ?? PHOTOS[i % PHOTOS.length]}
                       alt=""
                       fill
                       sizes="(max-width: 640px) 78vw, 260px"
-                      className="object-cover"
-                      unoptimized={Boolean(voice.sample)}
+                      className={voice.portrait ? "object-cover object-[50%_22%]" : "object-cover"}
                     />
-                    {voice.sample && (
-                      <span className="absolute left-2 top-2 rounded-full bg-[#F5B700] px-2 py-0.5 text-[10px] font-bold uppercase text-[#1D1636]">
-                        Sample
-                      </span>
-                    )}
                   </div>
                   <blockquote className="line-clamp-3 break-words px-3 pt-3 font-serif text-sm leading-relaxed text-stone-800">
                     “{voice.message}”
