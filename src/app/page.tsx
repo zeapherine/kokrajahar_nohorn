@@ -7,6 +7,7 @@ import { LaunchCountdown } from "@/components/LaunchCountdown";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { TownRules } from "@/components/TownRules";
 import { CitizenVoices } from "@/components/CitizenVoices";
+import { SocialLinks } from "@/components/SocialLinks";
 
 export default function Home() {
   return (
@@ -263,6 +264,7 @@ export default function Home() {
                 Municipal Board · with BTC and Mijing Youth Foundation
               </p>
               <p>WhatsApp and helpline numbers to be added · #ISupportHornFreeKokrajhar</p>
+              <SocialLinks tone="dark" className="pt-2 md:justify-end" />
             </div>
           </div>
         </footer>

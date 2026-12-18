@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { PublicShell } from "@/components/PublicShell";
+import { FACEBOOK_URL, INSTAGRAM_URL } from "@/lib/social";
 
 export const metadata: Metadata = {
   title: "FAQs",
@@ -16,7 +17,6 @@ export const metadata: Metadata = {
   },
 };
 
-const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61597853390361";
 const WEBSITE = "www.hornfreecitykokrajhar.org";
 
 type Faq = {
@@ -73,6 +73,14 @@ const FAQS: Faq[] = [
           <dd className="inline">
             <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
               Kokrajhar Horn-Free on Facebook
+            </a>
+          </dd>
+        </div>
+        <div>
+          <dt className="inline font-bold text-[#1D1636]">Instagram: </dt>
+          <dd className="inline">
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
+              @kokrajhar_hornfree_city
             </a>
           </dd>
         </div>
