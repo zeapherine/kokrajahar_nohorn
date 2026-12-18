@@ -9,6 +9,15 @@ const FEATURED_VOICES: Voice[] = [
     area: "Kokrajhar",
     message: "Fewer horns means calmer roads and happier mornings. I'm proud to support a quieter Kokrajhar.",
     portrait: "/images/swmkwr-basumatary.jpg",
+    focus: "50% 22%",
+  },
+  {
+    id: 2,
+    name: "Kelvin Hajoary",
+    area: "Kokrajhar",
+    message: "A calmer road is a safer road. Let's listen to our town, not its horns.",
+    portrait: "/images/kelvin-hajoary.jpg",
+    focus: "50% 30%",
   },
 ];
 
