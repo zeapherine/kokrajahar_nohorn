@@ -12,6 +12,8 @@ export type Voice = {
   area: string;
   // Photo of the person quoted. Without one, a street picture is used.
   portrait?: string;
+  // CSS object-position that keeps the face in the short photo strip.
+  focus?: string;
 };
 
 // Voices without a portrait get a street picture.
@@ -66,7 +68,8 @@ export function VoicesCarousel({ voices }: { voices: Voice[] }) {
                       alt=""
                       fill
                       sizes="(max-width: 640px) 78vw, 260px"
-                      className={voice.portrait ? "object-cover object-[50%_22%]" : "object-cover"}
+                      className="object-cover"
+                      style={voice.focus ? { objectPosition: voice.focus } : undefined}
                     />
                   </div>
                   <blockquote className="line-clamp-3 break-words px-3 pt-3 font-serif text-sm leading-relaxed text-stone-800">
