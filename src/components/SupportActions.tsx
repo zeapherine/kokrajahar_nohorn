@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import React, { startTransition, useEffect, useState } from "react";
 import { SocialLinks } from "@/components/SocialLinks";
+import { SupportCard } from "@/components/SupportCard";
 
 const PLEDGE_STORAGE_KEY = "horn_free_pledge_v2";
 const BASE_SUPPORTER_COUNT = 0;
@@ -348,6 +349,8 @@ export function SupportActions({ voices }: { voices: React.ReactNode }) {
               </button>
             </div>
           )}
+
+          <SupportCard name={name} setName={setName} badgeNumber={pledgedNumber} />
         </form>
         </div>
       </div>
