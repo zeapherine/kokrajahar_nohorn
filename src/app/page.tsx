@@ -58,7 +58,7 @@ export default function Home() {
                       href="#join"
                       className="inline-flex items-center justify-center rounded-md bg-[#C81D25] px-5 py-2.5 text-sm font-bold text-white shadow-md transition-colors hover:bg-[#a6171e]"
                     >
-                      Take the pledge
+                      Show your support
                     </a>
                     <a
                       href="#messages"

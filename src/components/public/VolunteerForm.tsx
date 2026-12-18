@@ -183,7 +183,7 @@ export function VolunteerForm() {
           </ol>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/#join" className="rounded-full bg-[#F5B700] px-5 py-2.5 text-sm font-bold text-[#1D1636] shadow-sm">
-              Take the pledge too
+              Show your support too
             </Link>
             <button type="button" onClick={startOver} className="rounded-full border border-white/60 px-5 py-2.5 text-sm font-semibold">
               Register someone else

@@ -14,7 +14,7 @@ const NAV = [
   { href: "/portal/inbox", label: "Inbox", icon: InboxIcon, mobile: true },
   { href: "/portal/volunteers", label: "Volunteers", icon: VolunteerIcon, mobile: true },
   { href: "/portal/map", label: "Map", icon: MapIcon, mobile: true },
-  { href: "/portal/pledges", label: "Pledges", icon: PledgeIcon, mobile: true },
+  { href: "/portal/pledges", label: "Supporters", icon: PledgeIcon, mobile: true },
   { href: "/portal/team", label: "Team", icon: TeamIcon, mobile: false },
 ] as const;
 

@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     siteName: "Kokrajhar Horn Free Town",
     title: "Kokrajhar Horn Free Town — Not Just a Rule. A Movement.",
     description:
-      "A civic movement to make Kokrajhar a silent, welcoming tourist zone. Starts January 2027. Take the pledge, wear the sticker, volunteer, and share #ISupportHornFreeKokrajhar.",
+      "A civic movement to make Kokrajhar a silent, welcoming tourist zone. Starts January 2027. Show your support, wear the sticker, volunteer, and share #ISupportHornFreeKokrajhar.",
   },
   twitter: {
     card: "summary_large_image",

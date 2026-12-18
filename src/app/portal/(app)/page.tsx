@@ -72,7 +72,7 @@ async function OverviewContent() {
             hint={`${volunteers.counts.active ?? 0} active · +${volunteers.week} this week`}
             href="/portal/volunteers"
           />
-          <Tile label="Pledges" value={overview.pledgeTotal} hint={`+${overview.pledgeWeek} this week`} href="/portal/pledges" />
+          <Tile label="Supporters" value={overview.pledgeTotal} hint={`+${overview.pledgeWeek} this week`} href="/portal/pledges" />
         </div>
 
         <div className="grid lg:grid-cols-5 gap-6">
@@ -112,7 +112,7 @@ async function OverviewContent() {
           <div className="lg:col-span-2 space-y-6">
             <Card className="p-5">
               <div className="flex items-baseline justify-between">
-                <h2 className="text-sm font-bold">Pledges, last 30 days</h2>
+                <h2 className="text-sm font-bold">Supporters, last 30 days</h2>
                 <span className="text-xs text-stone-500 tabular-nums">
                   {pledgeDays.reduce((s, d) => s + d.value, 0)} new
                 </span>

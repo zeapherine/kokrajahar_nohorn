@@ -50,7 +50,7 @@ export default function VolunteerPage() {
           <p className="mt-8 text-center text-sm text-stone-600">
             Can&apos;t give time right now?{" "}
             <Link href="/#join" className="font-semibold text-[#0F5132] underline underline-offset-2">
-              Take the pledge
+              Show your support
             </Link>{" "}
             and drive quietly.
           </p>

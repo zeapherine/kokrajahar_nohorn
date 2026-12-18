@@ -67,11 +67,11 @@ export function SupportActions({ voices }: { voices: React.ReactNode }) {
 
     const trimmedName = name.trim();
     if (!trimmedName) {
-      setFormError("Please enter your name to take the pledge.");
+      setFormError("Please enter your name to show your support.");
       return;
     }
     if (!agreed) {
-      setFormError("Please check the pledge box to continue.");
+      setFormError("Please check the box to continue.");
       return;
     }
 
@@ -90,7 +90,7 @@ export function SupportActions({ voices }: { voices: React.ReactNode }) {
       });
       const data = (await res.json()) as { count?: number; error?: string };
       if (!res.ok || data.error || typeof data.count !== "number") {
-        throw new Error(data.error ?? "Failed to save pledge");
+        throw new Error(data.error ?? "Failed to save support");
       }
       const nextCount = data.count;
 
@@ -110,7 +110,7 @@ export function SupportActions({ voices }: { voices: React.ReactNode }) {
         // Ignore storage errors
       }
     } catch {
-      setFormError("Could not save your pledge right now. Please try again.");
+      setFormError("Could not save your support right now. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -119,11 +119,11 @@ export function SupportActions({ voices }: { voices: React.ReactNode }) {
   const handleSharePledge = async () => {
     if (!pledgedNumber) return;
     const joinUrl = `${window.location.origin}/#join`;
-    const text = `I'm Quiet Driver #${pledgedNumber}! I pledge to honk only to prevent danger. #ISupportHornFreeKokrajhar`;
+    const text = `I'm Quiet Driver #${pledgedNumber}! I support honking only to prevent danger. #ISupportHornFreeKokrajhar`;
     try {
       if (navigator.share) {
         await navigator.share({
-          title: "Quiet Driver Pledge",
+          title: "Quiet Driver Support",
           text,
           url: joinUrl,
         });
@@ -158,7 +158,7 @@ export function SupportActions({ voices }: { voices: React.ReactNode }) {
             Citizen participation &amp; testimonials
           </h2>
           <p className="mt-2 text-center font-serif italic text-sm text-stone-600 sm:text-base">
-            Take the pledge, wear the sticker, volunteer, or share the movement.
+            Show your support, wear the sticker, volunteer, or share the movement.
           </p>
 
           <div className="mt-6 grid gap-6 md:grid-cols-2">
@@ -172,7 +172,7 @@ export function SupportActions({ voices }: { voices: React.ReactNode }) {
           >
             <div className="text-xl mb-1.5">📝</div>
             <h3 className="text-xs font-extrabold tracking-wider text-[#0F5132] uppercase">
-              TAKE THE PLEDGE
+              SHOW YOUR SUPPORT
             </h3>
             <p className="mt-1.5 text-xs text-stone-600 leading-relaxed">
               Get your Quiet Driver number below.
@@ -326,10 +326,10 @@ export function SupportActions({ voices }: { voices: React.ReactNode }) {
             }`}
           >
             {pledgedNumber !== null
-              ? "Pledge recorded ✓"
+              ? "Support recorded ✓"
               : isSubmitting
-                ? "Saving pledge..."
-                : "Take the pledge"}
+                ? "Saving your support..."
+                : "Show your support"}
           </button>
 
           {pledgedNumber && (

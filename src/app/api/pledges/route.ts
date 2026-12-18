@@ -23,7 +23,7 @@ export async function GET() {
     );
   } catch (error) {
     console.error("Failed to read pledge count", error);
-    return Response.json({ error: "Could not load pledge count" }, { status: 500 });
+    return Response.json({ error: "Could not load support count" }, { status: 500 });
   }
 }
 
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
 
   const parsed = pledgeInput.safeParse(json);
   if (!parsed.success) {
-    const message = parsed.error.issues[0]?.message ?? "Invalid pledge";
+    const message = parsed.error.issues[0]?.message ?? "Invalid support";
     return Response.json({ error: message }, { status: 400 });
   }
 
@@ -60,6 +60,6 @@ export async function POST(request: Request) {
     return Response.json({ count: pledge.id }, { status: 201 });
   } catch (error) {
     console.error("Failed to save pledge", error);
-    return Response.json({ error: "Could not save pledge" }, { status: 500 });
+    return Response.json({ error: "Could not save support" }, { status: 500 });
   }
 }

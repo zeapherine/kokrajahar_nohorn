@@ -63,13 +63,13 @@ export function PledgeBars({ data }: { data: Point[] }) {
         <span>Today</span>
       </div>
       <figcaption className="sr-only">
-        Pledges per day, last {data.length} days, {total} in total.
+        Supporters per day, last {data.length} days, {total} in total.
       </figcaption>
       <table className="sr-only">
         <thead>
           <tr>
             <th>Day</th>
-            <th>Pledges</th>
+            <th>Supporters</th>
           </tr>
         </thead>
         <tbody>

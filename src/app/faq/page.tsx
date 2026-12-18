@@ -121,7 +121,7 @@ const FAQS: Faq[] = [
   {
     question: "Will schools, colleges and businesses participate?",
     answer:
-      "Yes. We encourage educational institutions, businesses and community organisations to participate through awareness programmes, student pledges and public engagement activities.",
+      "Yes. We encourage educational institutions, businesses and community organisations to participate through awareness programmes, student support drives and public engagement activities.",
   },
   {
     question: "Will this initiative affect emergency vehicles?",
@@ -238,7 +238,7 @@ export default function FaqPage() {
                   href="/#join"
                   className="rounded-md bg-[#C81D25] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#a6171e]"
                 >
-                  Take the pledge
+                  Show your support
                 </Link>
                 <Link
                   href="/volunteer"

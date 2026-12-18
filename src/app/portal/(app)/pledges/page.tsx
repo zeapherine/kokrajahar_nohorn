@@ -9,7 +9,7 @@ import { requireOfficial } from "@/lib/auth/session";
 import { getPledgesPerDay, listPledges, PLEDGES_PAGE_SIZE, requestTime } from "@/lib/portal/data";
 import { formatDateTime } from "@/lib/submissions";
 
-export const metadata = { title: "Pledges" };
+export const metadata = { title: "Supporters" };
 
 async function PledgesContent({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireOfficial();
@@ -24,7 +24,7 @@ async function PledgesContent({ searchParams }: { searchParams: Promise<Record<s
     <div className="space-y-6">
       <Card className="p-5">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-sm font-bold">Pledges per day, last 90 days</h2>
+          <h2 className="text-sm font-bold">Supporters per day, last 90 days</h2>
           <span className="text-xs text-stone-500 tabular-nums">{perDay.reduce((s, d) => s + d.value, 0)} in this period</span>
         </div>
         <div className="mt-4">
@@ -42,7 +42,7 @@ async function PledgesContent({ searchParams }: { searchParams: Promise<Record<s
           </div>
         </div>
         {rows.length === 0 ? (
-          <p className="p-8 text-center text-sm text-stone-500">No pledges {q ? "match that search" : "yet"}.</p>
+          <p className="p-8 text-center text-sm text-stone-500">No supporters {q ? "match that search" : "yet"}.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -51,7 +51,7 @@ async function PledgesContent({ searchParams }: { searchParams: Promise<Record<s
                   <th className="px-4 py-2.5 w-24">Driver #</th>
                   <th className="px-4 py-2.5">Name</th>
                   <th className="px-4 py-2.5 hidden sm:table-cell">Drives quietly for</th>
-                  <th className="px-4 py-2.5 text-right">Pledged</th>
+                  <th className="px-4 py-2.5 text-right">Joined</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
@@ -86,7 +86,7 @@ export default function PledgesPage({ searchParams }: PageProps<"/portal/pledges
   return (
     <>
       <PageHeader
-        title="Pledges"
+        title="Supporters"
         description="Everyone who has promised to honk only to prevent danger."
         actions={
           <a

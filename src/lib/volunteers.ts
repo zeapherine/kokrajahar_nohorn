@@ -7,7 +7,7 @@ type Option = { value: string; label: string; short?: string; hint?: string; ico
 
 export const VOLUNTEER_ROLES = [
   { value: "junction", short: "Junctions", label: "Junction ambassador", hint: "Kindly remind drivers at busy crossings", icon: "🚦" },
-  { value: "schools", short: "Schools", label: "School & college outreach", hint: "Talks, pledges and youth clubs", icon: "🎒" },
+  { value: "schools", short: "Schools", label: "School & college outreach", hint: "Talks, support drives and youth clubs", icon: "🎒" },
   { value: "signs", short: "Signs", label: "Signs & posters", hint: "Put up and check No Horn signs", icon: "🪧" },
   { value: "events", short: "Events", label: "Events & rallies", hint: "Launch day, walks and drives", icon: "🎉" },
   { value: "digital", short: "Online", label: "Photos & social media", hint: "Tell the story online", icon: "📸" },
