@@ -97,8 +97,8 @@ export default function Home() {
                 A call from our leaders
               </h2>
 
-              <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-                <article className="flex flex-col gap-3 sm:flex-row sm:gap-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+              <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+                <article className="flex flex-col gap-3 rounded-xl border border-stone-200 bg-white p-5 shadow-sm sm:flex-row sm:gap-4 lg:flex-col">
                   <Image
                     src="/images/hagrama-mohilary.webp"
                     alt="Sjt. Hagrama Mohilary, Chief of BTC"
@@ -106,9 +106,9 @@ export default function Home() {
                     height={112}
                     className="h-14 w-14 shrink-0 rounded-full border-2 border-[#C81D25] bg-[#FFFDF7] object-cover object-top"
                   />
-                  <div>
+                  <div className="flex flex-1 flex-col">
                     <span aria-hidden="true" className="block h-5 font-serif text-4xl font-bold leading-none text-[#F5B700]">“</span>
-                    <blockquote className="text-xs leading-relaxed text-stone-700 sm:text-[13px]">
+                    <blockquote className="flex-1 text-xs leading-relaxed text-stone-700 sm:text-[13px]">
                       I earnestly appeal to all VIPs, dignitaries, and citizens to
                       join the ‘Serene Kokrajhar’ initiative for a horn-free
                       Kokrajhar town. Unnecessary honking harms our health,
@@ -123,7 +123,7 @@ export default function Home() {
                     <p className="text-xs text-stone-500">Chief of BTC</p>
                   </div>
                 </article>
-                <article className="flex flex-col gap-3 sm:flex-row sm:gap-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+                <article className="flex flex-col gap-3 rounded-xl border border-stone-200 bg-white p-5 shadow-sm sm:flex-row sm:gap-4 lg:flex-col">
                   <Image
                     src="/images/pankaj-chakravarty.jpeg"
                     alt="Sjt. Pankaj Chakravarty, ACS, District Commissioner, Kokrajhar"
@@ -131,11 +131,10 @@ export default function Home() {
                     height={112}
                     className="h-14 w-14 shrink-0 rounded-full border-2 border-[#C81D25] bg-[#FFFDF7] object-cover object-[50%_70%]"
                   />
-                  <div>
+                  <div className="flex flex-1 flex-col">
                     <span aria-hidden="true" className="block h-5 font-serif text-4xl font-bold leading-none text-[#F5B700]">“</span>
-                    <blockquote className="text-xs leading-relaxed text-stone-700 sm:text-[13px]">
-                      Our vision is to make Kokrajhar a horn-free town, inspired
-                      by the civic discipline and culture of Aizawl, Mizoram.
+                    <blockquote className="flex-1 text-xs leading-relaxed text-stone-700 sm:text-[13px]">
+                      Our vision is to make Kokrajhar a horn-free town.
                       Through active citizen participation and support from the
                       Municipal Board and District Administration, we aim to build
                       a culture of patience, road safety and mutual respect. This
@@ -145,6 +144,36 @@ export default function Home() {
                     </blockquote>
                     <h3 className="mt-3 text-sm font-extrabold text-[#0F5132]">Sjt. Pankaj Chakravarty, ACS</h3>
                     <p className="text-xs text-stone-500">District Commissioner, Kokrajhar</p>
+                  </div>
+                </article>
+                <article className="flex flex-col gap-3 rounded-xl border border-stone-200 bg-white p-5 shadow-sm sm:flex-row sm:gap-4 lg:flex-col">
+                  <div
+                    aria-hidden="true"
+                    className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-[#C81D25] bg-[#FFFDF7] font-serif text-lg font-bold text-[#0F5132]"
+                  >
+                    BN
+                  </div>
+                  <div className="flex flex-1 flex-col">
+                    <span aria-hidden="true" className="block h-5 font-serif text-4xl font-bold leading-none text-[#F5B700]">“</span>
+                    <blockquote className="flex-1 text-xs leading-relaxed text-stone-700 sm:text-[13px]">
+                      <p className="font-bold text-[#1D1636]">
+                        Better roads. Greener spaces. Quieter streets.
+                      </p>
+                      <p className="mt-2">
+                        I am actively working on our shared goal of building a
+                        Horn-Free Kokrajhar alongside the ongoing development of our
+                        Kokrajhar city. Reducing noise pollution and improving local
+                        infrastructure are our top priorities to make our city more
+                        peace, clean and welcoming place for everyone.
+                      </p>
+                      <p className="mt-2">
+                        Your cooperation and support are essential to make this
+                        vision into reality. Thank you for standing with us as we
+                        work together for a better Kokrajhar.
+                      </p>
+                    </blockquote>
+                    <h3 className="mt-3 text-sm font-extrabold text-[#0F5132]">Sri Bishnu Narzary</h3>
+                    <p className="text-xs text-stone-500">Chairman, Kokrajhar Municipal Board, Kokrajhar</p>
                   </div>
                 </article>
               </div>

@@ -45,3 +45,9 @@ next-env.d.ts
 credentials*.txt
 /.playwright-mcp/
 !.env.example
+
+# remotion tutorial videos (local only)
+/video-guide/
+
+# social media drafts (local only)
+/social-media/
