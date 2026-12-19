@@ -136,7 +136,7 @@ const FAQS: Faq[] = [
   {
     question: "Who is behind the Kokrajhar Horn-Free City Initiative?",
     answer:
-      "The initiative is being undertaken in collaboration with the Kokrajhar Municipal Board, with Mijing Youth Foundation supporting public awareness, volunteer mobilisation and community engagement.",
+      "The initiative is being undertaken in collaboration with the District Commissioner Office and Kokrajhar Municipal Board, with Mijing Youth Foundation supporting public awareness, volunteer mobilisation and community engagement.",
   },
   {
     question: "What can I personally do to make a difference?",
